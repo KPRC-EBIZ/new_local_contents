@@ -1,0 +1,11 @@
+target/
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+.metadata/
+RemoteSystemsTempFiles/
+*.log
+.env
+application-local.yml

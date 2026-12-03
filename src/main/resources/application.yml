@@ -1,0 +1,60 @@
+server:
+  port: ${SERVER_PORT:8080}
+  servlet:
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+  error:
+    include-message: never
+    include-stacktrace: never
+    include-binding-errors: never
+    whitelabel:
+      enabled: false
+
+spring:
+  mvc:
+    view:
+      prefix: /WEB-INF/views/
+      suffix: .jsp
+
+kprc:
+  data:
+    status: ${KPRC_DATA_STATUS:NOT_CONNECTED}
+  api:
+    material-news:
+      base-url: ${KPRC_NEWS_BASE_URL:}
+      api-key: ${KPRC_NEWS_API_KEY:}
+      timeout: ${KPRC_API_TIMEOUT:5s}
+    busan-places:
+      base-url: ${KPRC_BUSAN_PLACES_BASE_URL:}
+      api-key: ${KPRC_BUSAN_PLACES_API_KEY:}
+      timeout: ${KPRC_API_TIMEOUT:5s}
+    busan-partners:
+      base-url: ${KPRC_BUSAN_PARTNERS_BASE_URL:}
+      api-key: ${KPRC_BUSAN_PARTNERS_API_KEY:}
+      timeout: ${KPRC_API_TIMEOUT:5s}
+    busan-bids:
+      base-url: ${KPRC_BUSAN_BIDS_BASE_URL:}
+      api-key: ${KPRC_BUSAN_BIDS_API_KEY:}
+      timeout: ${KPRC_API_TIMEOUT:5s}
+    daejeon-news:
+      base-url: ${KPRC_DAEJEON_NEWS_BASE_URL:}
+      api-key: ${KPRC_DAEJEON_NEWS_API_KEY:}
+      timeout: ${KPRC_API_TIMEOUT:5s}
+    daejeon-bids:
+      base-url: ${KPRC_DAEJEON_BIDS_BASE_URL:}
+      api-key: ${KPRC_DAEJEON_BIDS_API_KEY:}
+      timeout: ${KPRC_API_TIMEOUT:5s}
+    daejeon-topics:
+      base-url: ${KPRC_DAEJEON_TOPICS_BASE_URL:}
+      api-key: ${KPRC_DAEJEON_TOPICS_API_KEY:}
+      timeout: ${KPRC_API_TIMEOUT:5s}
+    daegu-bids:
+      base-url: ${KPRC_DAEGU_BIDS_BASE_URL:}
+      api-key: ${KPRC_DAEGU_BIDS_API_KEY:}
+      timeout: ${KPRC_API_TIMEOUT:5s}
+    gwangju-places:
+      base-url: ${KPRC_GWANGJU_PLACES_BASE_URL:}
+      api-key: ${KPRC_GWANGJU_PLACES_API_KEY:}
+      timeout: ${KPRC_API_TIMEOUT:5s}

@@ -9,3 +9,7 @@ RemoteSystemsTempFiles/
 *.log
 .env
 application-local.yml
+**/application-local.yml
+application-local.properties
+**/application-local.properties
+data/

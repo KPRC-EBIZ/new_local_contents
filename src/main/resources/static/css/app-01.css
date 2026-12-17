@@ -4,7 +4,7 @@
   --navy:#0D2546;--navy-2:#14345F;--navy-3:#1D4577;--on-navy:#EAF1FA;--on-navy-mute:#A9BBD3;
   --blue:#1C5BC4;--blue-soft:#E7EFFB;
   --up:#D3263A;--down:#1B62D4;--flat:#6B7689;
-  --c-busan:#6E7B8B;--c-daejeon:#0F666C;--c-daegu:#2C5AA8;--c-gwangju:#D9731C;--c-none:#C9D2DE;
+  --c-busan:#0A7D8F;--c-daejeon:#5A47C9;--c-daegu:#B9740B;--c-gwangju:#2B8A47;--c-none:#C9D2DE;
   --demo:#8A5A00;--demo-bg:#FFF4D6;
   --radius-l:14px;--radius:10px;--radius-s:6px;
   --shadow:0 1px 2px rgba(13,37,70,.06),0 6px 18px -8px rgba(13,37,70,.16);
@@ -17,7 +17,7 @@
     --ink:#EDF2F8;--text:#CCD6E3;--muted:#93A1B5;--faint:#6F7D92;
     --navy:#081729;--navy-2:#0F2643;--navy-3:#183A63;
     --blue:#6FA2F2;--blue-soft:#17294A;--up:#FF6B7A;--down:#6FA2F2;
-    --c-busan:#A3AFBD;--c-daejeon:#3AA3A6;--c-daegu:#6C93DB;--c-gwangju:#F09A45;--c-none:#2D3C52;
+    --c-busan:#2BB3C4;--c-daejeon:#9787F2;--c-daegu:#E8A63A;--c-gwangju:#55C277;--c-none:#2D3C52;
     --demo:#F2C55C;--demo-bg:#3A2E10;color-scheme:dark;
   }
 }
@@ -26,7 +26,7 @@
   --ink:#EDF2F8;--text:#CCD6E3;--muted:#93A1B5;--faint:#6F7D92;
   --navy:#081729;--navy-2:#0F2643;--navy-3:#183A63;
   --blue:#6FA2F2;--blue-soft:#17294A;--up:#FF6B7A;--down:#6FA2F2;
-  --c-busan:#A3AFBD;--c-daejeon:#3AA3A6;--c-daegu:#6C93DB;--c-gwangju:#F09A45;--c-none:#2D3C52;
+  --c-busan:#2BB3C4;--c-daejeon:#9787F2;--c-daegu:#E8A63A;--c-gwangju:#55C277;--c-none:#2D3C52;
   --demo:#F2C55C;--demo-bg:#3A2E10;color-scheme:dark;
 }
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}

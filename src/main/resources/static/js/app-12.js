@@ -20,7 +20,8 @@ const m_ITEM_IDS=m_D.SAMPLE.map(s=>s.id);
 const m_reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 let m_timers=[];
 const m_ext=(href,label,cls='')=>`<a class="${cls}" href="${m_esc(href)}" target="_blank" rel="noopener noreferrer">${label}<span class="m-sr"> (새 창)</span></a>`;
-const m_bchip=b=>`<span class="m-chip" style="background:var(--m-${b})">${m_D.BR[b].short}</span>`;
+const m_branchId=code=>({BGN:'busan',DCC:'daejeon',DGB:'daegu',GJL:'gwangju',bgn:'busan',dcc:'daejeon',dgb:'daegu',gjl:'gwangju',BS:'busan',DJ:'daejeon',DG:'daegu',GJ:'gwangju',bs:'busan',dj:'daejeon',dg:'daegu',gj:'gwangju'}[code]||code);
+const m_bchip=b=>{const id=m_branchId(b);return m_D.BR[id]?`<span class="m-chip" style="background:var(--m-${id})">${m_D.BR[id].short}</span>`:'';};
 const m_icon={
   phone:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2"/></svg>',
   chev:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',
@@ -51,7 +52,7 @@ function m_buildDrawer(){
     m_ORDER.map(b=>grp(b,m_D.BR[b].name,'#'+b,m_BRANCH_MENU[b].map(([k,l])=>['#'+b+'-'+k,l]),b)).join('')+
     '<p class="m-nav-label">정보</p>'+
     grp('price','가격정보','#prices',m_PRICE_MENU.map(([k,l])=>['#'+k,l]))+
-    one('#notice','공지사항');
+    one('#bids','입찰정보');
   m_$$('.m-nav-toggle').forEach(t=>t.addEventListener('click',()=>{
     const o=t.getAttribute('aria-expanded')!=='true';t.setAttribute('aria-expanded',String(o));
     const sub=document.getElementById(t.getAttribute('aria-controls'));sub.classList.toggle('m-on',o);
@@ -122,8 +123,8 @@ function m_itemChips(cur,routeBase){
 /* ---------- 홈 ---------- */
 let m_homeItem='rebar',m_curItem='rebar';
 function m_renderHome(){
-  const notices=m_D.NOTICES.map((n,i)=>`<li><a href="#notice-${i}">${m_bchip(n.br)}<span class="m-t">${m_esc(n.title)}</span><span class="m-d m-num">${n.date}</span></a></li>`).join('');
-  const posters=m_D.CARDNEWS.map((c,i)=>`<button type="button" class="m-poster" data-poster="${i}" aria-label="${m_esc(c.title)} 크게 보기"><img src="${m_D.POSTERS[c.key]}" alt="${m_esc(c.alt)}"></button>`).join('');
+  const notices=m_D.NOTICES.slice(0,6).map((n,i)=>`<li><a href="#notice-${i}">${m_bchip(n.br)}<span class="m-t">${m_esc(n.title)}</span><span class="m-d m-num">${n.date}</span></a></li>`).join('');
+  const posters=m_D.CARDNEWS.map((c,i)=>`<button type="button" class="m-poster" data-poster="${i}" aria-label="${m_esc(c.title)} 크게 보기"><img src="${m_esc(cardPosterSrc(c))}" alt="${m_esc(cardPosterAlt(c))}"></button>`).join('');
   const contacts=m_ORDER.map(b=>{const B=m_D.BR[b],c=B.contact;return `<div class="m-fbr"><b><i class="m-dot" style="background:var(--m-${b})"></i>${B.name}</b>
     <p>${m_esc(c.addr)}</p><p class="m-num">TEL ${c.tel.join(', ')}${c.fax?' · FAX '+c.fax:''}</p><p>${c.email}</p>
     <div class="m-fbtns"><a href="${m_telHref(c.tel[0])}">전화</a><a href="mailto:${c.email}">메일</a><a href="#${b}">지회 홈</a></div></div>`;}).join('');
@@ -136,11 +137,11 @@ function m_renderHome(){
   </section>
   <section class="m-sec" aria-labelledby="m-h-notice">
     <div class="m-sec-head"><h2 id="m-h-notice">공지사항</h2><a class="m-more" href="#notice">전체 보기 ›</a></div>
-    <ul class="m-list m-card">${notices ? kprcDbNote('notices')+notices : kprcDbPending()}</ul>
+    <ul class="m-list m-card">${notices ? kprcDbNote('notices')+notices : (window.__KPRC_FEED.localNoticesReceived?'':kprcDbPending())}</ul>
   </section>
   <section class="m-sec" aria-labelledby="m-h-card">
     <div class="m-sec-head"><h2 id="m-h-card">카드뉴스</h2><span class="m-note m-num" id="m-card-count"></span></div>
-    <div class="m-carousel" id="m-cards">${posters?kprcDbNote('cards'):''}<div class="m-track">${posters || kprcDbPending()}</div></div>
+    <div class="m-carousel" id="m-cards">${posters?kprcDbNote('cards'):''}<div class="m-track">${posters || (window.__KPRC_FEED.localCardsReceived?'':kprcDbPending())}</div></div>
     <div class="m-carobar"><button type="button" data-act="prev" aria-label="이전 카드뉴스">${m_icon.left}</button><div class="m-dots" aria-hidden="true">${m_D.CARDNEWS.map(()=>'<i></i>').join('')}</div><button type="button" data-act="next" aria-label="다음 카드뉴스">${m_icon.right}</button></div>
   </section>
   <section class="m-sec" aria-labelledby="m-h-price">
@@ -178,7 +179,7 @@ function m_openViewer(i){
   m_viewIdx=(i+m_D.CARDNEWS.length)%m_D.CARDNEWS.length;const c=m_D.CARDNEWS[m_viewIdx],v=m_$('.m-viewer');
   if(v.hidden)m_lastFocus=document.activeElement;
   m_$('#m-viewer-title').textContent=`${c.title} (${m_viewIdx+1}/${m_D.CARDNEWS.length})`;
-  m_$('#m-viewer-img').innerHTML=`<img src="${m_D.POSTERS[c.key]}" alt="${m_esc(c.alt)}">`;
+  m_$('#m-viewer-img').innerHTML=`<img src="${m_esc(cardPosterSrc(c))}" alt="${m_esc(cardPosterAlt(c))}">`;
   v.hidden=false;m_lock(true);setTimeout(()=>m_$('[data-v=close]',v).focus(),40);
 }
 function m_closeViewer(){const v=m_$('.m-viewer');if(v.hidden)return;v.hidden=true;m_lock(false);if(m_lastFocus)m_lastFocus.focus();}
@@ -280,28 +281,8 @@ function m_bindRegional(){m_$$('[data-go]').forEach(b=>b.addEventListener('click
 /* ---------- 공지사항 ---------- */
 let m_nf={br:'all',q:''};
 function m_noticeItems(){return m_D.NOTICES.map((n,i)=>({...n,idx:i,cat:/사례/.test(n.title)?'우수사례':'협업안내'}));}
-function m_renderNotice(){
-  return `<div class="m-pagehead"><p class="m-crumb">로컬컨텐츠</p><h1>공지사항</h1><p class="m-desc">4개 지회의 소식과 안내를 한곳에서 확인하세요.</p></div>
-  <section class="m-sec"><div class="m-chips" role="group" aria-label="지회 선택" id="m-nfbr">${[['all','전체'],...m_ORDER.map(b=>[b,m_D.BR[b].short])].map(([k,l])=>`<button type="button" aria-pressed="${m_nf.br===k}" data-v="${k}">${l}</button>`).join('')}</div>
-    <label class="m-sr" for="m-nfq">공지 제목 검색</label><input id="m-nfq" class="m-search" type="search" placeholder="제목으로 검색" value="${m_esc(m_nf.q)}">
-    <p class="m-note" style="margin:12px 2px 8px">총 <b id="m-nfcount" class="m-num">0</b>건 · 최신순</p>
-    <div class="m-card" id="m-nflist" style="overflow:hidden"></div>
-    <p class="m-note" style="margin-top:10px">본문은 협회 공식 게시판과 연동되면 이 화면에서 바로 펼쳐 볼 수 있습니다.</p>
-    <a class="m-btn m-btn-line" style="margin-top:10px" href="${m_D.NOTICE_URL}" target="_blank" rel="noopener noreferrer">협회 공지사항 바로가기 ↗</a></section>`;
-}
-function m_bindNotice(open){
-  const items=m_noticeItems();
-  const draw=()=>{const q=m_nf.q.trim();const list=items.filter(n=>(m_nf.br==='all'||n.br===m_nf.br)&&(!q||n.title.includes(q)));
-    m_$('#m-nfcount').textContent=list.length;
-    m_$('#m-nflist').innerHTML=list.length?list.map(n=>`<div id="m-nt-${n.idx}"><button type="button" class="m-nrow" aria-expanded="false" aria-controls="m-nd-${n.idx}">${m_bchip(n.br)}<span class="m-t">${m_esc(n.title)}</span><span class="m-d m-num">${n.cat} · ${n.date}</span>${m_icon.chev}</button>
-      <div class="m-ndetail" id="m-nd-${n.idx}" hidden><p class="m-note">작성 <b>${m_D.BR[n.br].name}</b> · 등록일 <b class="m-num">${n.date}</b></p><div class="m-box">게시물 본문은 협회 공식 게시판과 연동되면 이곳에 표시됩니다.</div>
-      ${m_ext(m_D.NOTICE_URL,'협회 게시판에서 원문 보기 ↗','m-btn m-btn-pri')}<a class="m-btn m-btn-line" href="#${n.br}">${m_D.BR[n.br].name} 홈페이지</a></div></div>`).join(''):'<p class="m-panel m-note">조건에 맞는 공지가 없습니다.</p>';};
-  m_$('#m-nfbr').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;m_nf.br=b.dataset.v;m_$$('#m-nfbr button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));draw();});
-  m_$('#m-nfq').addEventListener('input',e=>{m_nf.q=e.target.value;draw();});
-  m_$('#m-nflist').addEventListener('click',e=>{const r=e.target.closest('.m-nrow');if(!r)return;const d=document.getElementById(r.getAttribute('aria-controls'));const o=r.getAttribute('aria-expanded')!=='true';r.setAttribute('aria-expanded',String(o));d.hidden=!o;});
-  draw();
-  if(open!=null){const r=m_$(`#m-nt-${open} .m-nrow`);if(r){r.click();setTimeout(()=>{window.scrollTo(0,r.getBoundingClientRect().top+scrollY-80);r.focus();},60);}}
-}
+function m_renderNotice(){return typeof localNoticeView==='function'?localNoticeView(true):'';}
+function m_bindNotice(open){if(typeof bindLocalNotice==='function')bindLocalNotice(document.querySelector('#m-main [data-local-notices]'),open);}
 
 /* ---------- 지회 페이지 (지회 제출 HTML 원본) ---------- */
 const m_origCache={};
@@ -337,10 +318,19 @@ function m_route(){
   let html='',bind=null,nav='home',branch=false;
   let m;
   if((m=h.match(/^(busan|daejeon|daegu|gwangju)(?:-([a-z]+))?$/))){html=m_renderBranch(m[1]);bind=()=>m_bindBranch(m[1],m[2]);nav=m[1];branch=true;document.title=m_D.BR[m[1]].name+' | 로컬컨텐츠';}
+  else if((h==='prices'||h.startsWith('test-')||h.startsWith('analysis'))&&typeof m_renderPricesU==='function'&&typeof CATALOG!=='undefined'&&CATALOG.length){
+    const id=(h==='prices'||h==='analysis')?'':(h.split('-')[1]||'');
+    if(id){const i=CATALOG.findIndex(r=>r[5]===id);if(i>=0){PC.row=i;PC.cat=CATALOG[i][0];TC.item=CATALOG[i][5]||TC.item;}}
+    html=m_renderPricesU();bind=m_bindPricesU;nav='prices';document.title='주요자재가격 | 로컬컨텐츠';
+  }
   else if(h==='prices'){const id=m_curItem;html=m_renderPrices(id);bind=()=>m_bindPrices(id);nav='prices';document.title='주요자재가격 | 로컬컨텐츠';}
   else if((m=h.match(/^analysis(?:-(\w+))?$/))){const id=m_ITEM_IDS.includes(m[1])?m[1]:'rebar';html=m_renderAnalysis(id);bind=()=>m_bindAnalysis(id);nav='analysis-rebar';document.title='물가추이·시황 분석 | 로컬컨텐츠';}
+  else if(h.startsWith('bids')&&typeof m_renderBids==='function'){
+    const b=h.split('-')[1];NB.br=(typeof BRANCH_ORDER!=='undefined'&&BRANCH_ORDER.includes(b))?b:'all';NB.area='all';
+    html=m_renderBids();bind=m_bindBids;nav='bids';document.title='입찰정보 | 로컬컨텐츠';
+  }
   else if(h==='regional'||h==='living'){html=m_renderRegional(h);bind=m_bindRegional;nav=h;document.title=(h==='living'?'주요생활물가':'지역별 가격')+' | 로컬컨텐츠';}
-  else if((m=h.match(/^notice(?:-(\d+))?$/))){const o=m[1]!=null?Number(m[1]):null;if(o==null)m_nf.br='all';html=m_renderNotice();bind=()=>m_bindNotice(o);nav='notice';document.title='공지사항 | 로컬컨텐츠';}
+  else if((m=h.match(/^notice(?:-(\d+))?$/))){const o=m[1]!=null?Number(m[1]):null;html=m_renderNotice();bind=()=>m_bindNotice(o);nav='notice';document.title='공지사항 | 로컬컨텐츠';}
   else {html=m_renderHome();bind=m_bindHome;document.title='한국물가협회 로컬컨텐츠';}
   main.innerHTML=html;if(bind)bind();
   document.body.classList.toggle('m-branch',branch);

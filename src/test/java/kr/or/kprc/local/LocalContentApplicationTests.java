@@ -11,8 +11,10 @@ import kr.or.kprc.local.support.ArchivedFixtureReader;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.TestPropertySource;
 
 @SpringBootTest
+@TestPropertySource(properties = "kprc.local-board.file=target/test-example-local-board.json")
 class LocalContentApplicationTests {
 
     @Autowired NoticeService notices;

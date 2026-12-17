@@ -41,22 +41,6 @@ class StubDaejeonNewsClient implements DaejeonNewsClient {
 }
 
 @Component
-class StubDaejeonBidClient implements DaejeonBidClient {
-    private final ApiClientProperties.Endpoint endpoint;
-    StubDaejeonBidClient(ApiClientProperties properties) { this.endpoint = properties.getDaejeonBids(); }
-    @Override public ApiResult<java.util.List<kr.or.kprc.local.branch.dto.BranchNoticeRow>> bids() {
-        return endpoint == null ? ApiResult.notConnected() : ApiResult.notConnected();
-    }
-}
-
-@Component
-class StubDaejeonTopicClient implements DaejeonTopicClient {
-    private final ApiClientProperties.Endpoint endpoint;
-    StubDaejeonTopicClient(ApiClientProperties properties) { this.endpoint = properties.getDaejeonTopics(); }
-    @Override public ApiResult<Void> topics() { return endpoint == null ? ApiResult.notConnected() : ApiResult.notConnected(); }
-}
-
-@Component
 class StubDaeguBidClient implements DaeguBidClient {
     private final ApiClientProperties.Endpoint endpoint;
     StubDaeguBidClient(ApiClientProperties properties) { this.endpoint = properties.getDaeguBids(); }

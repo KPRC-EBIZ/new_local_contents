@@ -1,0 +1,1 @@
+{"version":1,"branch":"daejeon","updatedAt":"2026-12-14T00:00:00+09:00","mode":"test","source":"한국관광공사 TourAPI","places":[{"id":"tour-1","title":"테스트 관광지","region":"대전","type":"관광지","address":"대전","image":"","source":"한국관광공사 관광정보(공공데이터포털)"}],"festivals":[]}

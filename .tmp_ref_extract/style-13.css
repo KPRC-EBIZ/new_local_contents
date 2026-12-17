@@ -1,0 +1,24 @@
+
+.rb-chart-source{margin:12px 0;line-height:1.75}
+.rb-demo{display:inline-block;padding:1px 6px;margin-right:4px;border-radius:4px;background:#fff4cf;color:#744900;font-size:.83em}
+.rb-note{margin-top:10px}
+.rb-mobile-note{margin:8px 0 10px;line-height:1.6}
+#m-udetail #m-apanel h3{margin-top:8px}
+.rb-market > article{min-width:0}
+.rb-market-list{list-style:none;padding:0;margin:13px 0 0;border-top:1px solid #e5ebf2}
+.rb-market-row{display:grid;grid-template-columns:74px minmax(0,1fr);align-items:start;gap:10px;padding:12px 0;border-bottom:1px solid #e5ebf2}
+.rb-market-row:last-child{border-bottom:0;padding-bottom:0}
+.rb-market-label{display:flex;align-items:flex-start;gap:5px;flex-direction:column;color:#183452;font-size:13px;font-weight:750;line-height:1.35}
+.rb-status{display:inline-block;padding:3px 6px;border-radius:5px;font-size:11px;line-height:1.25;white-space:nowrap;background:#edf2f8;color:#365779}
+.rb-status[data-tone="rise"]{background:#fff2df;color:#814600}
+.rb-status[data-tone="planned"]{background:#e8f4f1;color:#205e56}
+.rb-market-value{display:block;color:#142f4d;font-size:16px;font-weight:800;line-height:1.4}
+.rb-market-list .rb-market-detail{margin:2px 0 0;color:#364d66;font-size:13px;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere}
+.rb-market-list .rb-market-origin{margin:4px 0 0;color:#50637a;font-size:12px;line-height:1.45}
+.rb-market-origin a,.rb-ai-sources a{color:#245991;text-decoration:underline;text-underline-offset:.16em}
+.rb-ai-copy p{word-break:keep-all;overflow-wrap:anywhere}
+.rb-watch{margin:13px 0 0;padding:10px 13px;border-left:3px solid #357a74;border-radius:5px;background:#eef6f5;color:#254943}
+.rb-watch strong{font-size:12px;color:#255d55}
+.rb-market .rb-watch p,.rb-market-mobile .rb-watch p{margin:3px 0 0;font-size:13px;line-height:1.6;color:#254943}
+.rb-ai-sources{display:flex;flex-wrap:wrap;align-items:center;gap:7px 12px;margin-top:12px;font-size:12px;line-height:1.5;color:#50637a}
+.rb-market-mobile .rb-market-row{grid-template-columns:61px minmax(0,1fr)}

@@ -47,8 +47,8 @@ public class BranchPendingFeed {
         Map<String, Object> root = new LinkedHashMap<>();
         root.put("busanBids", busanBids());
         root.put("daejeonNews", status(daejeonNews.news()));
-        root.put("daejeonBids", status(daejeonBids.bids()));
-        root.put("daejeonTopics", status(daejeonTopics.topics()));
+        root.put("daejeonBids", daejeonBids());
+        root.put("daejeonTopics", daejeonTopics());
         root.put("daeguBids", status(daeguBids.bids()));
         root.put("stats", statMap());
         Map<String, String> messages = new LinkedHashMap<>();
@@ -66,6 +66,28 @@ public class BranchPendingFeed {
                 ? result.body()
                 : standInNotices(6);
         area.put("items", items);
+        return area;
+    }
+
+    private Map<String, Object> daejeonBids() {
+        ApiResult<List<BranchNoticeRow>> result = daejeonBids.bids();
+        Map<String, Object> area = status(result);
+        if (result.status() == ApiStatus.OK && result.body() != null) {
+            area.put("items", result.body());
+            area.put("count", result.body().size());
+        } else if (result.status() == ApiStatus.EMPTY) {
+            area.put("items", List.of());
+            area.put("count", 0);
+        }
+        return area;
+    }
+
+    private Map<String, Object> daejeonTopics() {
+        ApiResult<Map<String, Object>> result = daejeonTopics.topics();
+        Map<String, Object> area = status(result);
+        if (result.status() == ApiStatus.OK && result.body() != null) {
+            area.putAll(result.body());
+        }
         return area;
     }
 

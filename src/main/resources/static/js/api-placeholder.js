@@ -6,7 +6,6 @@
     {key: 'daejeon-news', selector: '[data-probe]', message: '현재 API 연동 전입니다.'},
     {key: 'daejeon-live', selector: '#lc-region-news a, #lc-region-bids a', message: 'URL 연결 전'},
     {key: 'daejeon-source', selector: '.rc-data-row a, .rg-fact a, a.rg-event-source', message: 'URL 연결 전'},
-    {key: 'daegu-bids', selector: '#bid-rows tr', message: '현재 API 연동 전입니다.'},
     {key: 'gwangju-places', selector: '#sightgrid a, #sightgrid article, #local .sight, #local .place-card', message: '현재 API 연동 전입니다.'}
   ];
 
@@ -59,6 +58,8 @@
     var pending = event.target && event.target.closest ? event.target.closest('[data-kprc-pending],[data-url-pending]') : null;
     if (!pending) return;
     if (pending.closest('.filterbar, nav, [role="tablist"]')) return;
+    // 나라장터·공고 원문 링크는 실제 이동 허용
+    if (event.target.closest && event.target.closest('a.bid-doc-btn, a.bid-title-link, a.bdoc, #bid-rows a[href^="http"], #bidRows a[href^="http"]')) return;
     if (event.target.closest && event.target.closest('a.credit')) return;
     event.preventDefault();
     event.stopPropagation();

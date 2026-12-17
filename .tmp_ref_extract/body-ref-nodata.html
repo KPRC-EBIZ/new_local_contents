@@ -1,0 +1,210 @@
+
+<!-- ===== 모바일 화면 (720px 이하에서만 표시) ===== -->
+<a class="m-skip" href="#m-main">본문 바로가기</a>
+<header class="m-header">
+  <a class="m-logo" href="#home" aria-label="한국물가협회 로컬컨텐츠 홈으로">
+    <img class="m-logo-mark" src="DATAURL" alt="">
+    <span class="m-logo-txt"><img class="m-logo-word" src="DATAURL" alt="사단법인 한국물가협회"><b class="m-logo-lc" aria-label="로컬컨텐츠"><i>로</i><i>컬</i><i>컨</i><i>텐</i><i>츠</i></b></span>
+  </a>
+  <button type="button" class="m-cta" data-m-call aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2"/></svg>전화문의</button>
+  <button type="button" class="m-burger" aria-label="전체 메뉴 열기" aria-expanded="false" aria-controls="m-drawer"><span></span><span></span><span></span></button>
+</header>
+<main class="m-main" id="m-main" tabindex="-1"></main>
+<div class="m-scrim" hidden></div>
+<nav class="m-drawer" id="m-drawer" aria-label="전체 메뉴" aria-hidden="true">
+  <div class="m-drawer-head"><b>전체 메뉴</b><button type="button" class="m-close" aria-label="메뉴 닫기">×</button></div>
+  <div class="m-drawer-body" id="m-drawer-body"></div>
+  <div class="m-drawer-foot"><a href="https://www.kprc.or.kr/" target="_blank" rel="noopener noreferrer">협회홈페이지 ↗<span class="m-sr"> (새 창)</span></a><button type="button" data-m-call>전화 문의</button></div>
+</nav>
+<div class="m-sheet" role="dialog" aria-modal="true" aria-labelledby="m-sheet-title" hidden>
+  <div class="m-grab" aria-hidden="true"></div>
+  <div class="m-sheet-head"><div><h2 id="m-sheet-title">전화 문의</h2><p>지회를 고르면 바로 전화가 연결됩니다.</p></div><button type="button" class="m-close" aria-label="닫기">×</button></div>
+  <div class="m-sheet-body" id="m-sheet-body"></div>
+</div>
+<button type="button" class="m-fab" data-m-call aria-label="지회에 전화 문의"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2"/></svg>전화 문의</button>
+<div class="m-viewer" role="dialog" aria-modal="true" aria-labelledby="m-viewer-title" hidden>
+  <div class="m-viewer-bar"><b id="m-viewer-title"></b><button type="button" data-v="prev" aria-label="이전 카드뉴스">‹</button><button type="button" data-v="next" aria-label="다음 카드뉴스">›</button><button type="button" data-v="close" aria-label="닫기">×</button></div>
+  <div class="m-viewer-img" id="m-viewer-img"></div>
+</div>
+<!-- ===== /모바일 화면 ===== -->
+
+<a class="sr" href="#app">본문 바로가기</a>
+<div class="demobar"><div class="wrap"><p>시연용 프로토타입입니다. <span class="demo">DEMO</span> 표시가 있는 가격·입찰·광고·기사는 예시 데이터로, 실제 협회 공표자료가 아닙니다.</p><button type="button">안내 닫기</button></div></div>
+<header class="hdr">
+  <div class="wrap">
+    <a class="brand brand2" href="#home" aria-label="한국물가협회 로컬컨텐츠 홈으로 이동"><span class="b3"><img class="b3mark" src="DATAURL" alt=""><span class="b3txt"><img class="b3word" src="DATAURL" alt="사단법인 한국물가협회"><b class="b3lc" aria-label="로컬컨텐츠"><i>로</i><i>컬</i><i>컨</i><i>텐</i><i>츠</i></b></span></span><img id="logo" alt="" hidden style="display:none!important"></a>
+    
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="gnav">메뉴</button>
+    <nav class="gnav" id="gnav" aria-label="주 메뉴">
+      <a href="#home" data-nav="home">홈</a>
+      <a href="#prices" data-nav="analysis">주요자재가격</a>
+      <a href="#regional" data-nav="regional">지역별가격</a>
+      
+      <a href="#bids" data-nav="bids">입찰정보</a>
+      <div class="dd"><button type="button" aria-expanded="false" aria-controls="ddmenu">지회 ▾</button><div class="dd-menu" id="ddmenu"></div></div>
+      <a class="btn-kprc" href="https://www.kprc.or.kr/" target="_blank" rel="noopener noreferrer">협회홈페이지<span class="sr"> (새 창)</span></a>
+    </nav>
+  </div>
+</header>
+<main id="app" tabindex="-1"></main>
+<footer class="ftr">
+  <div class="wrap">
+    <div class="cols">
+      <div><span class="logo" style="background:#fff;border-radius:6px;padding:4px 6px;display:inline-block"><img id="flogo" alt="사단법인 한국물가협회" style="height:20px;width:auto"></span>
+        <p style="margin-top:12px">전문가격조사기관 · 원가계산용역기관<br>4개 지회 로컬컨텐츠 통합 홈페이지</p>
+        <p style="margin-top:10px"><a href="https://www.kprc.or.kr/" target="_blank" rel="noopener noreferrer">한국물가협회 공식 홈페이지<span class="sr"> (새 창)</span></a></p></div>
+      <div id="fbr" style="display:contents"></div>
+    </div>
+    <div class="bottom"><span>© Korea Price Research Center. 로컬컨텐츠 통합 홈페이지 시연용 프로토타입</span><span>DEMO 데이터는 실제 공표자료가 아닙니다</span></div>
+  </div>
+</footer>
+<div class="modal" id="modal" hidden></div>
+
+
+
+
+
+
+
+<!-- KPRC_NEWS_AUTOMATION_PATCH -->
+
+
+<!-- KPRC_SCRAP_IMAGE_V2_START -->
+
+<!-- KPRC_SCRAP_IMAGE_V2_END -->
+
+
+
+
+
+
+
+<style id="rb-visitor-style">
+.rb-chart-source{margin:12px 0;line-height:1.75}
+.rb-demo{display:inline-block;padding:1px 6px;margin-right:4px;border-radius:4px;background:#fff4cf;color:#744900;font-size:.83em}
+.rb-note{margin-top:10px}
+.rb-mobile-note{margin:8px 0 10px;line-height:1.6}
+#m-udetail #m-apanel h3{margin-top:8px}
+.rb-market > article{min-width:0}
+.rb-market-list{list-style:none;padding:0;margin:13px 0 0;border-top:1px solid #e5ebf2}
+.rb-market-row{display:grid;grid-template-columns:74px minmax(0,1fr);align-items:start;gap:10px;padding:12px 0;border-bottom:1px solid #e5ebf2}
+.rb-market-row:last-child{border-bottom:0;padding-bottom:0}
+.rb-market-label{display:flex;align-items:flex-start;gap:5px;flex-direction:column;color:#183452;font-size:13px;font-weight:750;line-height:1.35}
+.rb-status{display:inline-block;padding:3px 6px;border-radius:5px;font-size:11px;line-height:1.25;white-space:nowrap;background:#edf2f8;color:#365779}
+.rb-status[data-tone="rise"]{background:#fff2df;color:#814600}
+.rb-status[data-tone="planned"]{background:#e8f4f1;color:#205e56}
+.rb-market-value{display:block;color:#142f4d;font-size:16px;font-weight:800;line-height:1.4}
+.rb-market-list .rb-market-detail{margin:2px 0 0;color:#364d66;font-size:13px;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere}
+.rb-market-list .rb-market-origin{margin:4px 0 0;color:#50637a;font-size:12px;line-height:1.45}
+.rb-market-origin a,.rb-ai-sources a{color:#245991;text-decoration:underline;text-underline-offset:.16em}
+.rb-ai-copy p{word-break:keep-all;overflow-wrap:anywhere}
+.rb-watch{margin:13px 0 0;padding:10px 13px;border-left:3px solid #357a74;border-radius:5px;background:#eef6f5;color:#254943}
+.rb-watch strong{font-size:12px;color:#255d55}
+.rb-market .rb-watch p,.rb-market-mobile .rb-watch p{margin:3px 0 0;font-size:13px;line-height:1.6;color:#254943}
+.rb-ai-sources{display:flex;flex-wrap:wrap;align-items:center;gap:7px 12px;margin-top:12px;font-size:12px;line-height:1.5;color:#50637a}
+.rb-market-mobile .rb-market-row{grid-template-columns:61px minmax(0,1fr)}
+</style>
+
+<!-- BEGIN scoped regional-price revision -->
+<style>
+  .lp-view{--lp-ink:#102747;--lp-muted:#50637a;--lp-blue:#1753a5;--lp-line:#d8e3f0;--lp-tint:#f2f6fc;color:var(--lp-ink);min-width:0;padding-bottom:clamp(32px,6vw,72px)}
+  .lp-view .lp-wrap{max-width:1152px;padding-inline:clamp(14px,3vw,28px);margin-inline:auto;min-width:0}
+  .lp-view .lp-banner{background:linear-gradient(110deg,#102444,#193861);color:#fff;padding:28px 0 31px;border-bottom:1px solid #284d7e}
+  .lp-view .lp-crumb,.lp-view .lp-banner p{color:#cfdded;line-height:1.55;font-size:13px;margin:0}
+  .lp-view .lp-crumb a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+  .lp-view .lp-banner h1{font-size:clamp(24px,4vw,35px);margin:8px 0 4px;line-height:1.2;color:#fff;letter-spacing:-.045em}
+  .lp-view .lp-tabs{background:#fff;border-bottom:1px solid var(--lp-line)}
+  .lp-view .lp-tabs .lp-wrap{display:flex;gap:clamp(14px,3vw,30px)}
+  .lp-view .lp-tabs a{display:inline-flex;align-items:center;min-height:51px;color:var(--lp-muted);font-weight:700;font-size:15px;border-bottom:3px solid transparent;text-decoration:none;padding:3px 3px 0}
+  .lp-view .lp-tabs a[aria-current]{color:var(--lp-blue);border-color:var(--lp-blue)}
+  .lp-view .lp-body{display:grid;gap:14px;padding-top:20px}
+  .lp-view .lp-sample{margin:0;color:var(--lp-muted);font-size:12px;line-height:1.55}
+  .lp-view .lp-panel{background:#fff;border:1px solid var(--lp-line);border-radius:15px;min-width:0;overflow:hidden}
+  .lp-view .lp-controls{padding:clamp(14px,2vw,20px)}
+  .lp-view .lp-form{display:grid;grid-template-columns:minmax(125px,1fr) minmax(155px,1.55fr) auto;align-items:end;gap:10px}
+  .lp-view .lp-form label{display:grid;min-width:0;gap:5px;font-weight:720;font-size:13px}
+  .lp-view :is(select,.lp-primary,.lp-chip,.lp-close){font:inherit;box-sizing:border-box;min-height:40px;border-radius:8px;border:1px solid var(--lp-line);padding:6px 11px;color:var(--lp-ink);background:#fff}
+  .lp-view select{width:100%;font-size:14px}
+  .lp-view :is(.lp-primary,.lp-chip,.lp-close,.lp-item,.lp-price){cursor:pointer}
+  .lp-view .lp-primary{background:var(--lp-blue);border-color:var(--lp-blue);color:white;font-size:14px;font-weight:750;padding-inline:22px}
+  .lp-view :is(button,a,select,[tabindex]):focus-visible{outline:2px solid #1866cd;outline-offset:2px}
+  .lp-view .lp-cities{min-width:0;margin:0;padding:0;border:0}
+  .lp-view .lp-form+.lp-cities{margin-top:16px;padding-top:11px;border-top:1px solid var(--lp-line)}
+  .lp-view .lp-cities legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .lp-view .lp-cap{margin:0 0 7px;font-size:13px;font-weight:750;color:var(--lp-ink)}
+  .lp-view .lp-help{margin:5px 0 0;color:var(--lp-muted);font-size:12px;line-height:1.55}
+  .lp-view .lp-chiprow{display:flex;flex-wrap:wrap;gap:6px}
+  .lp-view .lp-chip{min-height:37px;font-size:13px;font-weight:650;line-height:1.25}
+  .lp-view .lp-chip[aria-pressed="true"]{border-color:#7ea1d0;background:#e9f1ff;color:#123e78;box-shadow:inset 0 -2px #1753a5}
+  .lp-view .lp-chip:hover,.lp-view .lp-close:hover{background:#f0f5ff;border-color:#9fb6d7}
+  .lp-view .lp-section-head{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap;padding:15px 16px 12px}
+  .lp-view .lp-section-head h2{font-size:17px;font-weight:800;margin:0;letter-spacing:-.025em;color:var(--lp-ink)}
+  .lp-view .lp-scroll{overflow:auto;max-width:100%;scrollbar-color:#a4b7d3 #edf2f8}
+  .lp-view table{width:100%;border-collapse:separate;border-spacing:0;color:var(--lp-ink);font-size:13px;line-height:1.45}
+  .lp-view .lp-reg-table{min-width:570px}
+  .lp-view .lp-living-table{min-width:335px}
+  .lp-view .lp-living-scroll{max-height:310px}
+  .lp-view :is(th,td){padding:11px 12px;text-align:left;border-bottom:1px solid #e6edf6}
+  .lp-view thead th{white-space:nowrap;font-weight:750;color:#2d4565;background:#edf3fb}
+  .lp-view tbody tr:last-child :is(th,td){border-bottom:0}
+  .lp-view tbody tr:hover :is(th,td){background:#f8faff}
+  .lp-view .lp-cell-name{font-weight:750;white-space:nowrap}
+  .lp-view .lp-mid{text-align:center;white-space:nowrap}
+  .lp-view .lp-number{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .lp-view :is(.lp-item,.lp-price){border:0;padding:0;background:none;font:inherit;color:var(--lp-blue);text-decoration:underline;text-underline-offset:3px}
+  .lp-view .lp-item{font-weight:750}
+  .lp-view .lp-price{font-weight:650}
+  .lp-view .lp-living-table thead th{position:sticky;top:0;z-index:2}
+  .lp-view .lp-living-table [data-lp-living-row]{cursor:pointer}
+  .lp-view .lp-living-table [data-selected=true] :is(th,td){background:#e9f1ff;color:#133b74}
+  .lp-view .lp-living-table [data-selected=true] th{box-shadow:inset 3px 0 #1753a5}
+  .lp-view .lp-living-table [aria-pressed=true]{text-decoration:none}
+  .lp-view .lp-foot{border-top:1px solid var(--lp-line);padding:10px 16px;color:var(--lp-muted);font-size:12px;line-height:1.6;background:#fafcff}
+  .lp-view .lp-foot p,.lp-view .lp-empty p{margin:0}
+  .lp-view .lp-empty{background:#f8faff;border-top:1px solid var(--lp-line);padding:26px 18px;color:var(--lp-muted);font-size:14px;line-height:1.65}
+  .lp-view [data-lp-trend]{scroll-margin-top:105px}
+  .lp-view .lp-chart-spec{margin:0;color:var(--lp-muted);font-size:12px}
+  .lp-view .lp-chart-controls{display:flex;flex-wrap:wrap;align-items:end;gap:8px 16px;padding:0 16px 12px}
+  .lp-view .lp-chart-controls label{display:grid;gap:4px;min-width:0;flex:1 1 280px;font-size:12px;font-weight:740;color:var(--lp-ink)}
+  .lp-view .lp-chart-switch{display:flex;gap:5px}
+  .lp-view .lp-chart-switch .lp-chip{min-height:36px}
+  .lp-view .lp-chart-content{padding:0 16px 13px;min-width:0}
+  .lp-view .lp-chart-tag{display:inline-block;color:#785208;background:#fff1c9;border-radius:6px;padding:2px 7px;font-size:11px;font-weight:800}
+  .lp-view .lp-chart-note{font-size:12px;color:var(--lp-muted);margin:5px 0 10px;line-height:1.5}
+  .lp-view .lp-chart-scroll{overflow:auto}
+  .lp-view .lp-chart-scroll svg{display:block;width:100%;min-width:455px;height:auto;max-height:292px}
+  .lp-view .lp-chart-scroll svg text{fill:var(--lp-muted);font:13px system-ui,sans-serif}
+  .lp-view .lp-chart-scroll svg .lp-axis-grid{stroke:#e2eaf5}
+  .lp-view .lp-chart-scroll svg .lp-guide{stroke:#7291ba;stroke-dasharray:4 4;opacity:0;pointer-events:none}
+  .lp-view .lp-chart-scroll svg .lp-point{outline:none;cursor:pointer}
+  .lp-view .lp-chart-scroll svg .lp-point[aria-pressed=true] .lp-guide,.lp-view .lp-chart-scroll svg .lp-point:focus-visible .lp-guide{opacity:1}
+  .lp-view .lp-chart-scroll svg .lp-point:focus-visible .lp-hit{stroke:#7291ba;stroke-dasharray:3 3}
+  .lp-view .lp-chart-detail{min-height:36px;display:flex;align-items:center;gap:5px 15px;flex-wrap:wrap;padding:7px 10px;background:#f2f6fc;border-radius:8px;color:var(--lp-ink);font-size:12px;line-height:1.45}
+  .lp-view .lp-chart-detail span{white-space:nowrap}
+  .lp-view .lp-chart-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:1px;background:var(--lp-series)}
+  .lp-view .lp-chart-empty{padding:15px 0;color:var(--lp-muted);font-size:13px}
+  .lp-view .lp-dialog{position:fixed;inset:0;box-sizing:border-box;margin:auto;width:min(480px,calc(100% - 28px));max-height:calc(100% - 44px);overflow:auto;background:#fff;color:var(--lp-ink);border:1px solid var(--lp-line);border-radius:16px;padding:18px}
+  .lp-view .lp-dialog::backdrop{background:#0b1c36a3}
+  .lp-view .lp-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .lp-view .lp-dialog-head h2{font-size:17px;margin:0;color:var(--lp-ink)}
+  .lp-view .lp-dialog dl{font-size:13px;margin:9px 0 13px}
+  .lp-view .lp-dialog dl div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--lp-line);padding:7px 0}
+  .lp-view .lp-dialog dt{flex:none;color:var(--lp-muted)}
+  .lp-view .lp-dialog dd{margin:0;text-align:right}
+  .lp-view .lp-dialog .lp-selected{background:#edf4ff}
+  @media(max-width:640px){
+    .lp-view .lp-banner{padding:17px 0 19px}
+    .lp-view .lp-body{padding-top:13px}
+    .lp-view .lp-form{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+    .lp-view .lp-form .lp-primary{grid-column:1 / -1}
+    .lp-view .lp-chip{min-height:40px}
+    .lp-view :is(th,td){padding:10px 9px}
+    .lp-view .lp-scroll .lp-cell-name{position:sticky;left:0;z-index:1;background:#fff;box-shadow:1px 0 #d8e3f0}
+    .lp-view .lp-scroll thead .lp-cell-name{background:#edf3fb}
+    .lp-view .lp-living-table thead .lp-cell-name{z-index:3}
+    .lp-view .lp-living-table [data-selected=true] .lp-cell-name{background:#e9f1ff;box-shadow:inset 3px 0 #1753a5}
+  }
+</style>
+
+<!-- END scoped regional-price revision -->
+

@@ -1,0 +1,39 @@
+/* ===== 메인 상단 (12월): 10월 지도 + 한 줄 로컬알림·카드뉴스 + 지회 바로가기 ===== */
+.hero.hero4{padding:30px 0 36px}
+.h4grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:32px;align-items:center}
+.h4grid .mapcol .mapbox{padding:16px 14px 10px;border-radius:18px}
+.h4right{display:flex;flex-direction:column;gap:22px;min-width:0}
+.h4mini{display:grid;gap:8px}
+.mini{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:0 14px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);color:#fff;cursor:pointer;text-align:left;font:inherit}
+.mini:hover,.mini:focus-visible{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.3)}
+.mini-k{font-size:14px;color:#F2B705;white-space:nowrap;flex-shrink:0}
+.mini .bchip{flex-shrink:0;font-size:11.5px}
+.mini-t{flex:1;min-width:0;font-size:14.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff}
+.mini-d{font-size:12.5px;color:#A9BBD3;white-space:nowrap;flex-shrink:0}
+.mini em{font-style:normal;font-size:19px;line-height:1;color:#A9BBD3;flex-shrink:0}
+.brcol4 h1{font-size:27px;color:#fff}
+.brcol4 .lead{margin:4px 0 16px;font-size:14px;color:var(--on-navy-mute)}
+.brcol4 .brlinks{gap:10px}
+.brcol4 .brlinks a{grid-template-columns:7px 1fr auto;min-height:74px;border-radius:13px;border:1px solid rgba(255,255,255,.14);background:linear-gradient(90deg,color-mix(in srgb,var(--bc) 30%,transparent),rgba(255,255,255,.05) 72%);color:#fff}
+.brcol4 .brlinks a .t{padding:11px 16px}
+.brcol4 .brlinks a .t b{font-size:18px;color:#fff}
+.brcol4 .brlinks a .t small{font-size:12.6px;color:#C9D6EA}
+.brcol4 .brlinks a .go{margin-right:14px;padding:7px 13px;font-size:13px;background:var(--bc);color:#fff}
+.brcol4 .brlinks a .go em{color:#fff}
+.brcol4 .brlinks a:hover,.brcol4 .brlinks a.on{border-color:var(--bc);background:linear-gradient(90deg,color-mix(in srgb,var(--bc) 48%,transparent),rgba(255,255,255,.08) 75%)}
+.brcol4 .brlinks a:hover .go,.brcol4 .brlinks a.on .go{background:#fff;color:var(--navy)}
+.brcol4 .brlinks a:hover .go em,.brcol4 .brlinks a.on .go em{color:var(--navy)}
+.sec-local{padding-top:40px}
+.sec-local .two-eq{align-items:stretch}
+.sec-local #alerts{display:flex;flex-direction:column}
+.sec-local .nlist a{grid-template-columns:auto minmax(0,1fr) auto;align-items:center;padding:13px 18px}
+.sec-local .nlist .nt{-webkit-line-clamp:1}
+.sec-local .nlist .nd{grid-column:auto}
+.sec-local .cn{margin:0;display:flex;flex-direction:column}
+.sec-local .cn .cn-head h2{color:var(--ink);font-size:20px}
+.sec-local .cn .track{gap:14px}
+.sec-local .cnposter{flex:0 0 calc(50% - 7px);height:auto;min-height:0;aspect-ratio:3/4;border:1px solid var(--line)}
+.jump-flash{animation:jumpflash 1.6s ease}
+@keyframes jumpflash{0%,40%{box-shadow:0 0 0 4px #F2B705}100%{box-shadow:0 0 0 0 rgba(242,183,5,0)}}
+@media (max-width:1100px){.h4grid{grid-template-columns:minmax(0,1fr)}.h4grid .kmap{max-width:600px;margin:0 auto}}
+@media (max-width:920px){.sec-local .two-eq{grid-template-columns:minmax(0,1fr)}}

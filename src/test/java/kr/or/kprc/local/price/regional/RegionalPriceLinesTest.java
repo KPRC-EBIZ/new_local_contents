@@ -1,0 +1,139 @@
+package kr.or.kprc.local.price.regional;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.util.List;
+import kr.or.kprc.local.price.regional.RegionalPriceLines.Flat;
+import kr.or.kprc.local.price.regional.RegionalPriceLines.Line;
+import org.junit.jupiter.api.Test;
+
+class RegionalPriceLinesTest {
+
+    @Test
+    void tableKeepsLatestMonthAndTrendKeepsEachMonth() {
+        List<Line> lines = RegionalPriceLines.pivot(List.of(
+                row("SN2", 2026, 12, 1, "P1", "D10", "801", "부산", 930L),
+                row("SN2", 2026, 12, 1, "P1", "D10", "401", "대전", 850L),
+                row("SN2", 2026, 12, 1, "P2", "D13", "801", "부산", 925L),
+                row("SN1", 2026, 11, 1, "P1", "D10", "801", "부산", 900L),
+                row("SN1", 2026, 11, 1, "P1", "D10", "401", "대전", 800L)));
+
+        assertThat(lines).extracting(Line::spec).containsExactly("D10", "D13");
+        assertThat(lines.get(0).month()).isEqualTo(12);
+        assertThat(lines.get(0).prices()).containsEntry("부산", 930L).containsEntry("대전", 850L);
+        assertThat(lines.get(0).latest()).containsEntry("부산", 930L);
+        assertThat(lines.get(0).trend()).extracting(point -> point.year() * 100 + point.month()).containsExactly(202611, 202612);
+        assertThat(lines.get(0).trend().get(0).prices()).containsEntry("부산", 900L);
+    }
+
+    @Test
+    void highestVersionOfLatestMonthWins() {
+        List<Line> lines = RegionalPriceLines.pivot(List.of(
+                named(2026, 11, 1, "품명", "업체", "D10", "801", "부산", 100L),
+                named(2026, 12, 1, "품명", "업체", "D10", "801", "부산", 200L),
+                named(2026, 12, 2, "품명", "업체", "D10", "801", "부산", 300L),
+                named(2027, 1, 1, "품명", "업체", "D10", "801", "부산", 400L),
+                named(2027, 1, 2, "품명", "업체", "D10", "801", "부산", 500L),
+                named(2027, 1, 2, "품명", "업체", "D10", "401", "대전", 510L)));
+
+        assertThat(lines).hasSize(1);
+        assertThat(lines.get(0).year()).isEqualTo(2027);
+        assertThat(lines.get(0).month()).isEqualTo(1);
+        assertThat(lines.get(0).version()).isEqualTo(2);
+        assertThat(lines.get(0).prices()).containsEntry("부산", 500L).containsEntry("대전", 510L);
+        assertThat(lines.get(0).trend().get(1).prices()).containsEntry("부산", 300L);
+    }
+
+    @Test
+    void trendKeepsOnlyLatestSixMonths() {
+        List<Flat> flats = new java.util.ArrayList<>();
+        for (int month = 1; month <= 8; month++) {
+            flats.add(named(2026, month, 1, "품명", "업체", "D10", "801", "부산", (long) month));
+        }
+        List<Line> lines = RegionalPriceLines.pivot(flats);
+
+        assertThat(lines.get(0).month()).isEqualTo(8);
+        assertThat(lines.get(0).trend()).extracting(point -> point.month()).containsExactly(3, 4, 5, 6, 7, 8);
+        assertThat(lines.get(0).prices()).containsEntry("부산", 8L);
+    }
+
+    @Test
+    void specsSortByNumberSizeThenText() {
+        List<Line> lines = RegionalPriceLines.pivot(List.of(
+                named(2026, 12, 1, "품명", "업체", "100(㎜)×100(㎜), 8(㎜), 12.06(㎏/m), 6~12(㎜)", "801", "부산", 1L),
+                named(2026, 12, 1, "품명", "업체", "100(㎜)×100(㎜)×6.0(㎜)×9.0(㎜), 18.0(㎏/m)", "801", "부산", 1L),
+                named(2026, 12, 1, "품명", "업체", "100 (㎜)×75(㎜)×3.2(㎜)×4.5(㎜), 7.58(㎏/m)", "801", "부산", 1L),
+                named(2026, 12, 1, "품명", "업체", "25(㎜)×50(㎜), 3(㎜), 1.12(㎏/m), 6~12(㎜)", "801", "부산", 1L),
+                named(2026, 12, 1, "품명", "업체", "25(㎜)×25(㎜), 3(㎜), 1.12(㎏/m), 6~12(㎜)", "801", "부산", 1L),
+                named(2026, 12, 1, "품명", "업체", "12.06(㎜)", "801", "부산", 1L),
+                named(2026, 12, 1, "품명", "업체", "2.5(㎜)", "801", "부산", 1L),
+                named(2026, 12, 1, "품명", "업체", "1.12(㎜)", "801", "부산", 1L),
+                named(2026, 12, 1, "품명", "업체", "형강", "801", "부산", 1L),
+                named(2026, 12, 1, "품명", "업체", "", "801", "부산", 1L)));
+
+        assertThat(lines).extracting(Line::spec).containsExactly(
+                "",
+                "형강",
+                "1.12(㎜)",
+                "2.5(㎜)",
+                "12.06(㎜)",
+                "25(㎜)×25(㎜), 3(㎜), 1.12(㎏/m), 6~12(㎜)",
+                "25(㎜)×50(㎜), 3(㎜), 1.12(㎏/m), 6~12(㎜)",
+                "100 (㎜)×75(㎜)×3.2(㎜)×4.5(㎜), 7.58(㎏/m)",
+                "100(㎜)×100(㎜)×6.0(㎜)×9.0(㎜), 18.0(㎏/m)",
+                "100(㎜)×100(㎜), 8(㎜), 12.06(㎏/m), 6~12(㎜)");
+    }
+
+    @Test
+    void sortsByItemVendorThenSpec() {
+        List<Line> lines = RegionalPriceLines.pivot(List.of(
+                named(2026, 12, 1, "나", "가", "D2", "801", "부산", 1L),
+                named(2026, 12, 1, "가", "나", "D1", "801", "부산", 1L),
+                named(2026, 12, 1, "가", "가", "D9", "801", "부산", 1L),
+                named(2026, 12, 1, "가", "가", "D1", "801", "부산", 1L)));
+
+        assertThat(lines).extracting(line -> line.itemName() + line.vendorName() + line.spec())
+                .containsExactly("가가D1", "가가D9", "가나D1", "나가D2");
+    }
+
+    @Test
+    void sameLabelAcrossRegionsIsOneRow() {
+        List<Line> lines = RegionalPriceLines.pivot(List.of(
+                row("SN2", 2026, 12, 1, "P1", "1", "D10", "100", "전국", 900L),
+                row("SN2", 2026, 12, 1, "P1", "16", "D10", "801", "부산", 930L),
+                row("SN2", 2026, 12, 1, "P1", "14", "D10", "601", "광주", 920L)));
+        assertThat(lines).hasSize(1);
+        assertThat(lines.get(0).prices()).containsEntry("부산", 930L).containsEntry("광주", 920L).containsEntry("전국", 900L);
+    }
+
+    @Test
+    void saleClassBecomesCircledNumberOnRegion() {
+        assertThat(RegionalPriceLines.circle("1")).isEqualTo("①");
+        assertThat(RegionalPriceLines.circle("5")).isEqualTo("⑤");
+        assertThat(RegionalPriceLines.circle(null)).isEmpty();
+        List<Line> lines = RegionalPriceLines.pivot(List.of(
+                new Flat("SN", 2026, 12, 1, "P", "S", "품명", "업체", "D10", "D10", "㎏", "2", "100", "전국", 900L, "1"),
+                new Flat("SN", 2026, 12, 1, "P", "S", "품명", "업체", "D10", "D10", "㎏", "2", "801", "부산", 930L, "3")));
+        assertThat(lines.get(0).steps()).containsEntry("전국", "①").containsEntry("부산", "③");
+    }
+
+    @Test
+    void differentSpecStaysSeparate() {
+        List<Line> lines = RegionalPriceLines.pivot(List.of(
+                row("SN2", 2026, 12, 1, "P1", "D10", "801", "부산", 930L),
+                row("SN2", 2026, 12, 1, "P1", "D13", "401", "대전", 850L)));
+        assertThat(lines).extracting(Line::spec).containsExactly("D10", "D13");
+    }
+
+    private static Flat named(int year, int month, int version, String item, String vendor, String spec, String regionId, String region, Long price) {
+        return new Flat("SN", year, month, version, "P", "S", item, vendor, spec, spec, "㎏", "2", regionId, region, price, null);
+    }
+
+    private static Flat row(String snapshot, int year, int month, int version, String prod, String spec, String regionId, String region, Long price) {
+        return row(snapshot, year, month, version, prod, "S", spec, regionId, region, price);
+    }
+
+    private static Flat row(String snapshot, int year, int month, int version, String prod, String sale, String spec, String regionId, String region, Long price) {
+        return new Flat(snapshot, year, month, version, prod, sale, "품명", "업체", spec, spec, "㎏", "2", regionId, region, price, null);
+    }
+}

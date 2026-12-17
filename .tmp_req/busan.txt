@@ -1,0 +1,16 @@
+===== SHEET: API 연결 목록 =====
+rows=17 cols=8
+로컬콘텐츠 홈페이지 외부 API 연결 목록							
+작성 2026-12-04 · 부산경남지회 · 이용 조건은 공공데이터포털 등 각 서비스 공개 페이지 기준							
+No	구분	표시 화면	가져올 자료	출처 (서비스)	호출 주소	갱신 주기 (제안)	비고
+1	부산지회	04 입찰정보	부산시청·울산시청·경남도청 발주 입찰공고 (공고명, 공고일, 추정가격, 마감일, 상태)	조달청 나라장터 입찰공고정보서비스	부산시청, 울산시청, 경남도청 3개 소 (아래 링크첨부)	하루 4회 (6시간마다) 수집 후 DB 저장	검색일자가 항상 당일로 바뀌는지 확인필요
+2	부산지회	01 품목등재 신청서 (주소 입력)	우편번호, 도로명 주소	다음(카카오) 우편번호 서비스		이용자가 검색할 때 실시간	
+3	부산지회	02 주요시황 · 지역뉴스	지역 산업 뉴스 목록	네이버 검색 API (뉴스) · NAVER API HUB		하루 1~2회	키워드 부산/경남/울산 등 산업뉴스 필요
+4	부산지회	03 지역 산업 동향 분석	소비자물가지수	KOSIS 공유서비스(OpenAPI) · 국가데이터처 「소비자물가조사」	https://kosis.kr/openapi/statisticsData.do?method=getList&apiKey={인증키}&orgId=101&tblId=DT_1J22003&objL1=ALL&objL2={총지수코드}&itmId=ALL&prdSe=M&newEstPrdCnt=13&format=json&jsonVD=Y	월 1회 (발표일 다음 날 오전 자동 수집) · 실패 시 다음 날 재시도	인증키는 서버에만 저장 (화면에서 직접 호출 금지). 생활물가·신선식품 칸은 별도 표 ID 확인 필요
+		아래					
+		부산시청	https://www.g2b.go.kr/link/FIUA006_01/single/?untySrchSeCd=BK+BUK&rowCnt=&instCd=6260000&demaInstNm=&hghrkInstCd=&prcmBsneAreaCd=&prcmMthoSeCd=&frcpYn=N&laseYn=N&rsrvYn=N&chkInstCd=&urlSrchSeCd=instCd&demaInstCd=IN0100000034913&prcmMaagSeCd=				
+		울산시청	https://www.ulsan.go.kr/u/rep/transfer/notice/list.ulsan?mId=001004002000000000				
+		경남도청	https://www.g2b.go.kr/link/FIUA006_01/single/?untySrchSeCd=BK+BUK&instCd=6480000&prcmMthoSeCd=&frcpYn=N&laseYn=N&rsrvYn=N&chkInstCd=&urlSrchSeCd=instCd&demaInstCd=IN0100000034754&prcmMaagSeCd=&cpath=				
+		소비자물가지수	https://kosis.kr/openapi/file/openApi_manual_v1.0.pdf				
+===== SHEET: Sheet1 =====
+rows=1 cols=1

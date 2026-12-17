@@ -94,7 +94,9 @@ const reduceMotion=window.matchMedia&&window.matchMedia('(prefers-reduced-motion
 let TIMERS=[];let OBSERVERS=[];
 function clearRuntime(){TIMERS.forEach(t=>clearInterval(t));TIMERS=[];OBSERVERS.forEach(o=>o.disconnect());OBSERVERS=[];}
 const ext=(href,label,cls='')=>`<a class="${cls}" href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(label)}<span class="sr"> (새 창)</span></a>`;
-const bchip=id=>`<span class="bchip" style="background:${BR[id].color}">${BR[id].short}</span>`;
+const BRANCH_FROM_CODE={BGN:'busan',DCC:'daejeon',DGB:'daegu',GJL:'gwangju',bgn:'busan',dcc:'daejeon',dgb:'daegu',gjl:'gwangju',BS:'busan',DJ:'daejeon',DG:'daegu',GJ:'gwangju',bs:'busan',dj:'daejeon',dg:'daegu',gj:'gwangju'};
+function branchByCode(code){const id=BRANCH_FROM_CODE[code]||code;return BR[id]||null;}
+const bchip=id=>{const b=branchByCode(id);return b?`<span class="bchip" style="background:${b.color}">${b.short}</span>`:'';};
 const DEMO='<span class="demo" title="시연용 예시 데이터">DEMO</span>';
 function ddays(iso){const d=new Date(iso+'T00:00:00');return Math.round((d-TODAY)/864e5);}
 function deltaHTML(cur,prev,unit=''){
@@ -324,90 +326,182 @@ function livingTable(rows,withAvg=true){
 /* ---- 공지사항 · 카드뉴스 ---- */
 const NOTICE_URL='https://www.kprc.or.kr/branchInfo.do?modeType=NoticePage';
 function noticeItems(){return NOTICES.map((n,i)=>({...n,idx:i,no:NOTICES.length-i,cat:/사례/.test(n.title)?'우수사례':'협업안내'}));}
-function homeNoticeList(){if(!NOTICES.length)return kprcDbPending();return kprcDbNote('notices')+`<ul class="nlist">${noticeItems().map(n=>`<li><a href="#notice-${n.idx}"><span class="bchip" style="background:${BR[n.br].color}">${BR[n.br].short}</span><span class="nt">${esc(n.title)}</span><span class="nd num">${n.date}</span></a></li>`).join('')}</ul>`;}
+function homeNoticeList(){if(!NOTICES.length)return window.__KPRC_FEED.localNoticesReceived?'':kprcDbPending();return kprcDbNote('notices')+`<ul class="nlist">${noticeItems().slice(0,6).map(n=>`<li><a href="#notice-${n.idx}">${bchip(n.br)}<span class="nt">${esc(n.title)}</span><span class="nd num">${n.date}</span></a></li>`).join('')}</ul>`;}
 const POSTERS = window.__KPRC_FEED.posters;
-const CARDNEWS = window.__KPRC_FEED.posterCards;
-function cardSlide(c,i,a){return `<button type="button" class="cnposter" onclick="openPoster(${i})" aria-label="${esc(c.title)} 카드뉴스 크게 보기"><img src="${POSTERS[c.key]}" alt="${esc(c.alt)}"><span class="cp-zoom" aria-hidden="true">크게 보기</span></button>`;}
+const CARDNEWS = window.__KPRC_FEED.localCardsReceived ? window.__KPRC_FEED.localCards : window.__KPRC_FEED.posterCards;
+function cardPosterSrc(c){return window.__KPRC_FEED.localCardsReceived ? (c.img||'') : ((POSTERS&&c.key&&POSTERS[c.key])||'');}
+function cardPosterAlt(c){return window.__KPRC_FEED.localCardsReceived ? (c.title||'') : (c.alt||c.title||'');}
+function cardSlide(c,i,a){return `<button type="button" class="cnposter" onclick="openPoster(${i})" aria-label="${esc(c.title)} 카드뉴스 크게 보기"><img src="${esc(cardPosterSrc(c))}" alt="${esc(cardPosterAlt(c))}"><span class="cp-zoom" aria-hidden="true">크게 보기</span></button>`;}
 function openPoster(i){
   const c=CARDNEWS[i];const m=$('#modal');const last=document.activeElement;
-  m.innerHTML=`<div class="pbox" role="dialog" aria-modal="true" aria-label="${esc(c.title)}"><div class="pbar"><b>${esc(c.title)}</b><span class="num">${i+1} / ${CARDNEWS.length}</span><button type="button" class="pnav" data-d="-1" aria-label="이전 카드뉴스">‹</button><button type="button" class="pnav" data-d="1" aria-label="다음 카드뉴스">›</button><button type="button" class="px" aria-label="닫기">×</button></div><div class="pimg"><img src="${POSTERS[c.key]}" alt="${esc(c.alt)}"></div></div>`;
+  m.innerHTML=`<div class="pbox" role="dialog" aria-modal="true" aria-label="${esc(c.title)}"><div class="pbar"><b>${esc(c.title)}</b><span class="num">${i+1} / ${CARDNEWS.length}</span><button type="button" class="pnav" data-d="-1" aria-label="이전 카드뉴스">‹</button><button type="button" class="pnav" data-d="1" aria-label="다음 카드뉴스">›</button><button type="button" class="px" aria-label="닫기">×</button></div><div class="pimg"><img src="${esc(cardPosterSrc(c))}" alt="${esc(cardPosterAlt(c))}"></div></div>`;
   m.hidden=false;const close=()=>{m.hidden=true;m.innerHTML='';last&&last.focus&&last.focus();};
   $('.px',m).onclick=close;$('.px',m).focus();m.onclick=e=>{if(e.target===m)close();};
   $$('.pnav',m).forEach(b=>b.onclick=()=>openPoster((i+Number(b.dataset.d)+CARDNEWS.length)%CARDNEWS.length));
   m.onkeydown=e=>{if(e.key==='Escape')close();if(e.key==='ArrowRight')openPoster((i+1)%CARDNEWS.length);if(e.key==='ArrowLeft')openPoster((i-1+CARDNEWS.length)%CARDNEWS.length);};
 }
-const NF={br:'all',q:''};
-function renderNotice(openIdx){
-  const items=noticeItems();
-  return subHero('공지사항','4개 지회의 소식과 안내를 한곳에서 확인하세요.',null)+`<div class="wrap nwrap">
-  <div class="nmain">${kprcDbNote('notices')}
-    <div class="panel ntool">
-      <div class="seg" role="group" aria-label="지회 선택" id="nf-br">${[['all','전체'],...BRANCH_ORDER.map(b=>[b,BR[b].short])].map(([k,l])=>`<button type="button" data-v="${k}" aria-pressed="${NF.br===k}">${l}</button>`).join('')}</div>
-      <label class="sr" for="nf-q">공지 제목 검색</label><input id="nf-q" class="inp" type="search" placeholder="제목으로 검색" value="${esc(NF.q)}">
-    </div>
-    <div class="panel nboardbox">
-      <div class="nhead"><span>총 <b id="nf-count" class="num">0</b>건</span><span class="note">최신순</span></div>
-      <ol class="nboard" id="nf-list"></ol>
-      <nav class="npage" aria-label="페이지 이동"><button type="button" aria-current="page">1</button></nav>
-    </div>
-    <p class="note" style="margin-top:10px">표시된 게시물은 기존 메인 시안에 실렸던 지회 공지입니다. 본문은 협회 공식 게시판과 연동되면 이 화면에서 바로 펼쳐 볼 수 있습니다.</p>
-  </div>
-  <aside class="nside">
-    <div class="panel"><h3>지회별 공지</h3><ul id="nf-side">${[['all','전체 지회'],...BRANCH_ORDER.map(b=>[b,BR[b].name])].map(([k,l])=>`<li><button type="button" data-v="${k}" aria-pressed="${NF.br===k}">${k==='all'?'':`<i class="dot" style="background:${BR[k].color}"></i>`}<span>${l}</span><b class="num">${k==='all'?items.length:items.filter(n=>n.br===k).length}</b></button></li>`).join('')}</ul></div>
-    <div class="panel"><h3>협회 공식 공지사항</h3><p class="note">협회 전체 공지와 지회 공지 원문은 한국물가협회 홈페이지에서 확인할 수 있습니다.</p><p style="margin-top:10px">${ext(NOTICE_URL,'협회 공지사항 바로가기','btn btn-line btn-sm')}</p></div>
-    <div class="panel"><h3>공지 등록 방식</h3><p class="note">지회 담당자가 관리자 화면에서 제목·본문과 게시 기간만 입력하면 메인 로컬알림과 이 화면에 함께 올라가고, 기간이 끝나면 자동으로 내려갑니다.</p></div>
-  </aside></div>`;
+const LOCAL_NOTICE_PAGE_SIZE=10;
+function localNotices(){
+  return NOTICES.map((n,i)=>({id:i,br:n.br,title:n.title||'',date:String(n.date||''),image:n.image||n.img||'',href:n.href||''}));
 }
-function bindNotice(openIdx){
-  const items=noticeItems();
-  const draw=()=>{const q=NF.q.trim();const list=items.filter(n=>(NF.br==='all'||n.br===NF.br)&&(!q||n.title.includes(q)));
-    $('#nf-count').textContent=list.length;
-    $('#nf-list').innerHTML=list.length?list.map(n=>`<li id="nt-${n.idx}">
-      <button type="button" class="nrow" aria-expanded="false" aria-controls="nd-${n.idx}">
-        <span class="nno num">${n.no}</span>${bchip(n.br)}
-        <span class="ntitle">${esc(n.title)}<small>${n.cat} · ${n.date}</small></span>
-        <span class="ndate num">${n.date}</span>
-        <svg class="nchev" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>
-      </button>
-      <div class="ndetail" id="nd-${n.idx}" hidden>
-        <div class="nmeta"><span>작성 <b>${BR[n.br].name}</b></span><span>구분 <b>${n.cat}</b></span><span>등록일 <b class="num">${n.date}</b></span></div>
-        <div class="nbody">게시물 본문은 협회 공식 게시판과 연동되면 이곳에 바로 표시됩니다.</div>
-        <div class="nact">${ext(NOTICE_URL,'협회 게시판에서 원문 보기','btn btn-pri btn-sm')}<a class="btn btn-line btn-sm" href="#${n.br}">${BR[n.br].name} 홈페이지</a></div>
-      </div></li>`).join(''):(items.length?'<li class="empty">조건에 맞는 공지가 없습니다. 지회를 ‘전체’로 바꾸거나 검색어를 지워 보세요.</li>':kprcDbPending());
-  };
-  const setBr=v=>{NF.br=v;$$('#nf-br button,#nf-side button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.v===v)));draw();};
-  $('#nf-br').onclick=e=>{const b=e.target.closest('button');if(b)setBr(b.dataset.v);};
-  $('#nf-side').onclick=e=>{const b=e.target.closest('button');if(b)setBr(b.dataset.v);};
-  $('#nf-q').oninput=e=>{NF.q=e.target.value;draw();};
-  $('#nf-list').onclick=e=>{const r=e.target.closest('.nrow');if(!r)return;const d=document.getElementById(r.getAttribute('aria-controls'));const o=r.getAttribute('aria-expanded')!=='true';r.setAttribute('aria-expanded',String(o));d.hidden=!o;};
+function localNoticeView(mobile){
+  const header=mobile
+    ?'<div class="m-pagehead"><p class="m-crumb"><a class="ln-crumb-home" href="#home">로컬 MAIN</a> <span aria-hidden="true">›</span> 공지사항</p><h1>공지사항</h1><p class="m-desc">한국물가협회 지회의 공지와 소식을 확인하세요.</p></div>'
+    :subHero('공지사항','한국물가협회 지회의 공지와 소식을 확인하세요.',null);
+  return header+`<div class="ln-board" data-local-notices data-ln-device="${mobile?'mobile':'desktop'}">
+    <section class="ln-card" aria-label="공지 게시판">
+      <div class="ln-tools">
+        <div><h2>공지 목록</h2><p class="ln-count" data-ln-count aria-live="polite"></p></div>
+        <form class="ln-search" role="search" aria-label="공지 제목 검색" data-ln-search>
+          <label class="ln-search-field"><span class="ln-visually-hidden">검색어</span><input type="search" name="keyword" placeholder="공지 제목을 입력하세요" autocomplete="off"></label>
+          <button type="submit" class="ln-primary">검색</button>
+        </form>
+      </div>
+      <ol class="ln-list" data-ln-list></ol>
+      <nav class="ln-pages" data-ln-pages aria-label="공지 목록 페이지"></nav>
+    </section>
+  </div>`;
+}
+function localNoticeToken(s){return String(s||'').normalize('NFC').toLocaleLowerCase('ko-KR').replace(/\s+/g,'');}
+function localNoticeItem(n,device){
+  const branch=branchByCode(n.br);
+  const iso=n.date.replaceAll('.','-').replaceAll('/','-');
+  return `<li class="ln-item" data-ln-item="${n.id}">
+    <button class="ln-row" type="button" data-ln-toggle="${n.id}" aria-expanded="false" aria-controls="ln-${device}-${n.id}">
+      ${branch?`<span class="ln-branch" style="--ln-branch:${branch.color}">${esc(branch.short)}</span>`:''}
+      <span class="ln-title">${esc(n.title)}</span>
+      <time class="ln-date" datetime="${esc(iso)}">${esc(n.date)}</time>
+      <svg class="ln-chevron" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 9 6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="ln-detail" id="ln-${device}-${n.id}" data-ln-detail hidden></div>
+  </li>`;
+}
+function localNoticeBody(n){
+  const found=branchByCode(n.br);
+  const branchLink=found?`<div class="ln-detail-links"><a class="ln-secondary" href="#${found.id}">${esc(found.name)} 홈페이지</a></div>`:'';
+  if(!n.image){
+    return branchLink;
+  }
+  return `<div class="ln-media"><img data-ln-image src="${esc(n.image)}" alt="${esc(n.title)} 공지 본문" decoding="async">
+    <div class="ln-image-error" data-ln-image-error hidden><p>공지 이미지를 불러오지 못했습니다. 인터넷 연결을 확인한 뒤 다시 시도해 주세요.</p>
+      <button class="ln-secondary" type="button" data-ln-retry>다시 불러오기</button></div>
+    </div>${n.href?`<div class="ln-detail-links"><a href="${esc(n.href)}" class="ln-secondary" target="_blank" rel="noopener noreferrer">공지에 안내된 페이지 열기 <span aria-label="새 창">↗</span></a></div>`:''}${branchLink}`;
+}
+function localNoticePager(page,pages){
+  if(pages<=1)return '';
+  const jump=(label,index,disabled=false,aria='')=>`<button type="button" data-ln-page="${index}"${disabled?' disabled':''}${aria?' aria-label="'+aria+'"':''}${index===page&&!aria?' aria-current="page"':''}>${label}</button>`;
+  return jump('‹',page-1,page===0,'이전 페이지')+Array.from({length:pages},(_,i)=>jump(i+1,i)).join('')+jump('›',page+1,page>=pages-1,'다음 페이지');
+}
+function bindLocalNotice(root,open){
+  if(!root)return;
+  const records=localNotices();
+  const openId=open==null||Number.isNaN(Number(open))?null:Number(open);
+  const originalIndex=records.findIndex(n=>n.id===openId);
+  const state={q:'',page:originalIndex<0?0:Math.floor(originalIndex/LOCAL_NOTICE_PAGE_SIZE),open:null};
+  const device=root.dataset.lnDevice;
+  const list=root.querySelector('[data-ln-list]');
+  const nav=root.querySelector('[data-ln-pages]');
+  const count=root.querySelector('[data-ln-count]');
+  const form=root.querySelector('[data-ln-search]');
+  const keyword=form.elements.namedItem('keyword');
+  function draw(){
+    const query=localNoticeToken(state.q);
+    const matches=records.filter(n=>localNoticeToken(n.title).includes(query));
+    const pages=Math.max(1,Math.ceil(matches.length/LOCAL_NOTICE_PAGE_SIZE)||1);
+    state.page=Math.min(Math.max(0,state.page),pages-1);
+    const first=state.page*LOCAL_NOTICE_PAGE_SIZE;
+    count.textContent=(state.q?'검색 결과 ':'총 ')+matches.length+'건';
+    list.innerHTML=matches.length?matches.slice(first,first+LOCAL_NOTICE_PAGE_SIZE).map(n=>localNoticeItem(n,device)).join('')
+      :(records.length?'<li class="ln-empty"><b>검색 결과가 없습니다.</b><p>다른 제목으로 검색해 보세요.</p><button class="ln-secondary" type="button" data-ln-reset>전체 공지 보기</button></li>'
+        :'<li class="ln-empty">'+(window.__KPRC_FEED.localNoticesReceived?'':'<span>'+kprcDbPending()+'</span>')+'</li>');
+    nav.hidden=pages<=1;
+    nav.innerHTML=localNoticePager(state.page,pages);
+  }
+  function toggle(id){
+    const previous=state.open;
+    if(previous!=null){
+      const prev=root.querySelector('[data-ln-toggle="'+previous+'"]');
+      if(prev){prev.setAttribute('aria-expanded','false');prev.closest('[data-ln-item]').querySelector('[data-ln-detail]').hidden=true;}
+    }
+    state.open=null;
+    if(previous===id)return null;
+    const button=root.querySelector('[data-ln-toggle="'+id+'"]');
+    const record=records.find(n=>n.id===id);
+    if(!button||!record)return null;
+    const detail=button.closest('[data-ln-item]').querySelector('[data-ln-detail]');
+    if(!detail.firstElementChild)detail.innerHTML=localNoticeBody(record);
+    detail.hidden=false;button.setAttribute('aria-expanded','true');state.open=id;
+    return button;
+  }
+  form.addEventListener('submit',event=>{
+    event.preventDefault();state.q=keyword.value.trim();state.page=0;state.open=null;draw();
+  });
+  root.addEventListener('error',event=>{
+    const img=event.target;
+    if(!img.matches||!img.matches('[data-ln-image]'))return;
+    img.hidden=true;img.parentElement.querySelector('[data-ln-image-error]').hidden=false;
+  },true);
+  root.addEventListener('click',event=>{
+    const target=event.target.closest('button');
+    if(!target)return;
+    if(target.hasAttribute('data-ln-toggle')){toggle(Number(target.dataset.lnToggle));return;}
+    if(target.hasAttribute('data-ln-page')){
+      const page=Number(target.dataset.lnPage);
+      if(page===state.page||target.disabled)return;
+      state.page=page;state.open=null;draw();
+      const selected=nav.querySelector('[aria-current="page"]');
+      if(selected)selected.focus({preventScroll:true});
+      if(root.getBoundingClientRect().top<72)root.scrollIntoView({block:'start',behavior:'instant'});
+      return;
+    }
+    if(target.hasAttribute('data-ln-reset')){keyword.value='';state.q='';state.page=0;state.open=null;draw();keyword.focus();}
+    if(target.hasAttribute('data-ln-retry')){
+      const record=records.find(n=>String(n.id)===target.closest('[data-ln-item]').dataset.lnItem);
+      if(record)target.closest('[data-ln-detail]').innerHTML=localNoticeBody(record);
+    }
+  });
   draw();
-  if(openIdx!=null){const r=$(`#nt-${openIdx} .nrow`);if(r){r.click();setTimeout(()=>{const y=r.getBoundingClientRect().top+scrollY-110;window.scrollTo(0,y);r.focus();},60);}}
+  if(originalIndex>=0){
+    const button=toggle(openId);
+    if(button)requestAnimationFrame(()=>{if(button.isConnected){button.scrollIntoView({block:'start',behavior:'instant'});button.focus({preventScroll:true});}});
+  }
 }
+function renderNotice(){return localNoticeView(false);}
+function bindNotice(open){bindLocalNotice(document.querySelector('#app [data-local-notices]'),open);}
 function renderHome(){
-  const order=[...ADS.keys()].sort(()=>Math.random()-.5);
+  const noticeMini=NOTICES.length
+    ?`<button type="button" class="mc-item" data-jump="alerts" aria-label="로컬알림 전체 보기">${bchip(NOTICES[0].br)}<span class="mc-t">${esc(NOTICES[0].title)}</span><span class="mc-d num">${NOTICES[0].date}</span></button>`
+    :(window.__KPRC_FEED.localNoticesReceived?'':`<div class="mc-item" style="cursor:default">${kprcDbPending()}</div>`);
+  const cardMiniHead=CARDNEWS.length
+    ?`<div class="ctrl mc-ctrl"><button type="button" data-mc="prev" aria-label="이전 카드뉴스 제목"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M8 1L3 6l5 5" stroke="currentColor" stroke-width="2" fill="none"/></svg></button><span class="count num" id="mini-card-n">1 / ${CARDNEWS.length}</span><button type="button" data-mc="pause" aria-label="자동 넘김 일시정지"><svg width="12" height="12" viewBox="0 0 12 12"><rect x="2" y="1" width="3" height="10" fill="currentColor"/><rect x="7" y="1" width="3" height="10" fill="currentColor"/></svg></button><button type="button" data-mc="next" aria-label="다음 카드뉴스 제목"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M4 1l5 5-5 5" stroke="currentColor" stroke-width="2" fill="none"/></svg></button></div>`
+    :'';
+  const cardMini=CARDNEWS.length
+    ?`<button type="button" class="mc-item" data-jump="cardnews" aria-label="카드뉴스 크게 보기"><span class="mc-t" id="mini-card">${esc(CARDNEWS[0].title)}</span><span class="mc-d">보기 ›</span></button>`
+    :(window.__KPRC_FEED.localCardsReceived?'':`<div class="mc-item" style="cursor:default">${kprcDbPending()}</div>`);
   return `
-  <section class="hero hero3" aria-labelledby="h-hero"><div class="wrap h3grid">
+  <section class="hero hero4" aria-labelledby="h-hero"><div class="wrap h4grid">
     <div class="mapcol">
       <div class="mapbox">
         <p class="maphint"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11V5.5a1.5 1.5 0 013 0V10m0-1.5a1.5 1.5 0 013 0V11m0-1a1.5 1.5 0 013 0v4.5a6 6 0 01-6 6h-.6a6 6 0 01-4.6-2.2L4.2 14a1.5 1.5 0 012.3-1.9L9 14.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>지역을 누르면 지회 홈페이지로 이동합니다</p>
         ${koreaMapSVG()}
       </div>
     </div>
-    <div class="h3right">
-      <div class="h3top">
-    <div class="alerts panel" id="alerts">
-        <div class="alerts-head"><h2>로컬알림</h2><a class="more" href="#notice">전체 공지 ›</a></div>
-        <p class="alerts-sub">공지사항</p>
-        ${homeNoticeList()}
+    <div class="h4right">
+      <div class="h4mini2">
+        <div class="mcard">
+          <div class="mc-head"><h2>로컬알림</h2></div>
+          <p class="mc-sub">공지사항</p>
+          ${noticeMini}
+        </div>
+        <div class="mcard">
+          <div class="mc-head"><h2>카드뉴스</h2>${cardMiniHead}</div>
+          <p class="mc-sub">최신 카드뉴스</p>
+          ${cardMini}
+        </div>
       </div>
-<div class="cn light one" id="cardnews">
-      <div class="cn-head"><h2>카드뉴스</h2>${ctrlHTML}</div>
-      ${CARDNEWS.length?kprcDbNote('cards'):''}<div class="viewport"><div class="track">${CARDNEWS.length?CARDNEWS.map(cardSlide).join('') :kprcDbPending()}</div></div>
-    </div>
-      </div>
-      <div class="h3br">
+      <div class="brcol4">
         <h1 id="h-hero">지회 홈페이지 바로가기</h1>
-        <p class="lead">한국물가협회 4개 지회의 홈페이지로 연결됩니다.</p>
+        <p class="lead">한국물가협회 지회 홈페이지로 연결됩니다.</p>
       <div class="brlinks">
         ${BRANCH_ORDER.map(b=>`<a href="#${b}" data-br="${b}" style="--bc:${BR[b].color}">
           <i class="bar" style="background:${BR[b].color}"></i>
@@ -415,6 +509,18 @@ function renderHome(){
           <span class="go">홈페이지 <em aria-hidden="true">›</em></span></a>`).join('')}
       </div>
       </div>
+    </div>
+  </div></section>
+
+  <section class="sec sec-local" aria-label="로컬알림과 카드뉴스"><div class="wrap two-eq">
+    <div class="alerts panel" id="alerts">
+      <div class="alerts-head"><h2>로컬알림</h2><a class="more" href="#notice">전체 공지 ›</a></div>
+      <p class="alerts-sub">공지사항</p>
+      ${homeNoticeList()}
+    </div>
+    <div class="cn light" id="cardnews">
+      <div class="cn-head"><h2>카드뉴스</h2>${ctrlHTML}</div>
+      ${CARDNEWS.length?kprcDbNote('cards'):''}<div class="viewport"><div class="track">${CARDNEWS.length?CARDNEWS.map(cardSlide).join(''):(window.__KPRC_FEED.localCardsReceived?'':kprcDbPending())}</div></div>
     </div>
   </div></section>
 
@@ -426,6 +532,14 @@ function renderHome(){
 function bindHome(){
   $$('.kmap .rg.br,.brlinks a').forEach(el=>{el.addEventListener('mouseenter',()=>hoverBranch(el.dataset.br));el.addEventListener('focus',()=>hoverBranch(el.dataset.br));el.addEventListener('mouseleave',()=>hoverBranch(null));el.addEventListener('blur',()=>hoverBranch(null));});
   if($('#cardnews .cnposter'))carousel($('#cardnews'),{interval:6500});
+  $$('[data-jump]').forEach(b=>b.addEventListener('click',()=>{const t=document.getElementById(b.dataset.jump);if(!t)return;
+    window.scrollTo({top:t.getBoundingClientRect().top+scrollY-96,behavior:reduceMotion?'auto':'smooth'});
+    t.classList.remove('jump-flash');void t.offsetWidth;t.classList.add('jump-flash');}));
+  {let ci=0,paused=reduceMotion;const mt=$('#mini-card'),mn=$('#mini-card-n'),pb=$('[data-mc=pause]'),n=CARDNEWS.length;
+   const show=k=>{ci=(k+n)%n;mt.textContent=CARDNEWS[ci].title;mn.textContent=(ci+1)+' / '+n;};
+   const setP=v=>{paused=v;pb.setAttribute('aria-label',v?'자동 넘김 재생':'자동 넘김 일시정지');pb.innerHTML=v?'<svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg>':'<svg width="12" height="12" viewBox="0 0 12 12"><rect x="2" y="1" width="3" height="10" fill="currentColor"/><rect x="7" y="1" width="3" height="10" fill="currentColor"/></svg>';};
+   if(mt&&mn&&pb&&n){$('[data-mc=prev]').onclick=()=>show(ci-1);$('[data-mc=next]').onclick=()=>show(ci+1);pb.onclick=()=>setP(!paused);setP(paused);
+     TIMERS.push(setInterval(()=>{if(!paused&&!document.hidden)show(ci+1);},6500));}}
   $$('.ad').forEach(a=>a.addEventListener('click',()=>openAd(Number(a.dataset.ad))));
   bindPrice();
 }
@@ -580,7 +694,7 @@ function renderBids(){
   `<div class="wrap" style="padding-top:22px">${kprcApiPending('bids')}
    <div class="panel"><div class="bid-head" style="gap:12px">
      <div class="seg" role="group" aria-label="지역" id="bf-br">${[['all','전체'],...BRANCH_ORDER.map(b=>[b,BR[b].short])].map(([k,l])=>`<button type="button" data-v="${k}" aria-pressed="${BF.br===k}">${l}</button>`).join('')}</div>
-     <div class="seg" role="group" aria-label="분류" id="bf-type">${['all','물품','공사','용역'].map(k=>`<button type="button" data-v="${k}" aria-pressed="${BF.type===k}">${k==='all'?'전체 분류':k}</button>`).join('')}</div>
+     <div class="seg" role="group" aria-label="분류" id="bf-type">${['all','공사','물품','용역','기타'].map(k=>`<button type="button" data-v="${k}" aria-pressed="${BF.type===k}">${k==='all'?'전체 분류':k}</button>`).join('')}</div>
      <label class="sr" for="bf-q">공고명 검색</label><input id="bf-q" class="inp" type="search" placeholder="공고명·발주기관 검색" value="${esc(BF.q)}" style="margin-left:auto">
    </div><div id="bf-box"></div></div>
    <div class="callout" style="margin-top:14px"><b>예시 공고 · 실제 입찰 아님.</b> 공고번호·발주기관·일정은 화면 확인용 가상 값입니다. 실서비스는 조달청 나라장터 입찰공고정보서비스(공공데이터포털 오픈API)를 지역 조건으로 조회해 자동 갱신하는 방식을 권장합니다.</div>
@@ -624,7 +738,10 @@ const FRAME_HELPER=`<script>(function(){
 })();<\/script>`;
 function origHTML(br){
   if(ORIG_CACHE[br])return ORIG_CACHE[br];
-  const b64=document.getElementById('orig-'+br).textContent.trim();
+  const el=document.getElementById('orig-'+br);
+  if(!el)return '';
+  const b64=el.textContent.trim();
+  if(!b64)return '';
   const bin=atob(b64);const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
   let html=new TextDecoder('utf-8').decode(u);
   html=/<head[^>]*>/i.test(html)?html.replace(/<head[^>]*>/i,m=>m+FRAME_HELPER):FRAME_HELPER+html;
@@ -656,7 +773,7 @@ function route(){
   else if(h==='market'){html=renderMarket();nav='market';document.title='주요시황 | 한국물가협회 로컬컨텐츠';}
   else if(h.startsWith('bids')){const b=h.split('-')[1];BF.br=BRANCH_ORDER.includes(b)?b:'all';html=renderBids();bind=bindBids;nav='bids';document.title='입찰정보 | 한국물가협회 로컬컨텐츠';}
   else if(h==='ads'){html=renderAds();nav='ads';bind=()=>$$('.ad').forEach(a=>a.addEventListener('click',()=>openAd(Number(a.dataset.ad))));document.title='광고회원 | 한국물가협회 로컬컨텐츠';}
-  else if(/^notice(-\d+)?$/.test(h)){const oi=h.includes('-')?Number(h.split('-')[1]):null;if(oi===null)NF.br='all';html=renderNotice(oi);bind=()=>bindNotice(oi);nav='notice';document.title='공지사항 | 한국물가협회 로컬컨텐츠';}
+  else if(/^notice(-\d+)?$/.test(h)){const oi=h.includes('-')?Number(h.split('-')[1]):null;html=renderNotice(oi);bind=()=>bindNotice(oi);nav='notice';document.title='공지사항 | 한국물가협회 로컬컨텐츠';}
   else {h='home';html=renderHome();bind=bindHome;document.title='한국물가협회 로컬컨텐츠 통합 홈페이지';}
   CURRENT=h;document.body.classList.toggle('branch-mode',nav==='branch');app.innerHTML=html;if(bind)bind();
   $$('.gnav a[data-nav]').forEach(a=>a.toggleAttribute('aria-current',false));
@@ -665,7 +782,7 @@ function route(){
   window.scrollTo(0,0);
 }
 function init(){
-  $('#logo').src=IMG.logo;$('#flogo').src=IMG.logo;
+  const logoEl=$('#logo');if(logoEl)logoEl.src=IMG.logo;const footLogo=$('#flogo');if(footLogo)footLogo.src=IMG.logo;
   $('.menu-btn').addEventListener('click',()=>{const o=$('.gnav').classList.toggle('open');$('.menu-btn').setAttribute('aria-expanded',String(o));});
   const dd=$('.dd');$('.dd > button').addEventListener('click',e=>{e.stopPropagation();const o=dd.classList.toggle('open');e.currentTarget.setAttribute('aria-expanded',String(o));});
   document.addEventListener('click',e=>{if(!e.target.closest('.dd'))dd.classList.remove('open');});

@@ -1,11 +1,16 @@
 package kr.or.kprc.local.common.feed;
 
+import java.util.List;
+import java.util.Optional;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.node.ObjectNode;
+import kr.or.kprc.local.board.LocalBoardStore;
+import kr.or.kprc.local.board.dto.LocalCard;
 import kr.or.kprc.local.cardnews.service.CardNewsService;
 import kr.or.kprc.local.notice.service.NoticeService;
 import kr.or.kprc.local.price.service.PriceService;
+import kr.or.kprc.local.webdb.WebBoardService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -22,15 +27,20 @@ public class ScreenFeedService {
     private final CardNewsService cardNews;
     private final PriceService prices;
     private final ExampleFeed examples;
+    private final LocalBoardStore received;
+    private final WebBoardService webBoard;
     private final String status;
 
     public ScreenFeedService(ObjectMapper mapper, NoticeService notices, CardNewsService cardNews, PriceService prices,
-                             ExampleFeed examples, @Value("${kprc.data.status:NOT_CONNECTED}") String status) {
+                             ExampleFeed examples, LocalBoardStore received, WebBoardService webBoard,
+                             @Value("${kprc.data.status:NOT_CONNECTED}") String status) {
         this.mapper = mapper;
         this.notices = notices;
         this.cardNews = cardNews;
         this.prices = prices;
         this.examples = examples;
+        this.received = received;
+        this.webBoard = webBoard;
         this.status = status == null || status.isBlank() ? "NOT_CONNECTED" : status;
     }
 
@@ -39,7 +49,23 @@ public class ScreenFeedService {
         root.put("dbStatus", status);
         root.put("dbMessage", message(status));
         root.set("notices", mapper.valueToTree(notices.findAll()));
+        root.put("localNoticesReceived", noticesFromLiveSource());
         root.set("cards", mapper.valueToTree(cardNews.findAll()));
+        Optional<List<LocalCard>> dbCards = webBoard.findCards();
+        if (dbCards.isPresent()) {
+            root.put("localCardsReceived", true);
+            root.set("localCards", mapper.valueToTree(dbCards.get()));
+            root.set("posterCards", mapper.createArrayNode());
+            root.set("posters", mapper.createObjectNode());
+        } else if (received.cardsReceived()) {
+            root.put("localCardsReceived", true);
+            root.set("localCards", mapper.valueToTree(received.cards()));
+            root.set("posterCards", mapper.createArrayNode());
+            root.set("posters", mapper.createObjectNode());
+        } else {
+            root.put("localCardsReceived", false);
+            root.set("localCards", mapper.createArrayNode());
+        }
         JsonNode sample = prices.workbook();
         root.set("sample", sample != null && sample.isArray() ? sample : mapper.createArrayNode());
         for (String key : LISTS) {
@@ -55,6 +81,10 @@ public class ScreenFeedService {
             }
         }
         return mapper.writeValueAsString(root).replace("<", "\\u003c");
+    }
+
+    private boolean noticesFromLiveSource() {
+        return webBoard.findNotices().isPresent() || received.noticesReceived();
     }
 
     private static String message(String status) {

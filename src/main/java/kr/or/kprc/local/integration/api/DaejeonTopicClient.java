@@ -1,5 +1,7 @@
 package kr.or.kprc.local.integration.api;
 
+import java.util.Map;
+
 public interface DaejeonTopicClient {
-    ApiResult<Void> topics();
+    ApiResult<Map<String, Object>> topics();
 }

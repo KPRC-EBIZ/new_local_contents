@@ -1,0 +1,246 @@
+{
+ "_설명": "html: 현재 웹에 올린 대전충청지회 HTML 파일 경로. output_html: 수집 후 저장할 경로(웹서버 문서 폴더). 같으면 그 파일을 직접 갱신합니다.",
+ "html": "site/index.html",
+ "output_html": "site/index.html",
+ "backup_dir": "backups",
+ "keep_backups": 14,
+ "request_delay_seconds": 1.0,
+ "approved_keep": 20,
+ "keys": {
+  "data_go_kr": "",
+  "anthropic": ""
+ },
+ "ai": {
+  "enabled": false,
+  "model": ""
+ },
+ "g2b": {
+  "enabled": false,
+  "endpoint": "https://apis.data.go.kr/1230000/ad/BidPublicInfoService",
+  "operations": [
+   "getBidPblancListInfoThng",
+   "getBidPblancListInfoCnstwk",
+   "getBidPblancListInfoServc"
+  ],
+  "days": 7,
+  "rows": 500,
+  "max_pages": 40,
+  "max_per_region": 300,
+  "replace_other_bids": true,
+  "_설명": "공공데이터포털 '조달청_나라장터 입찰공고정보서비스' 활용신청 후 받은 요청주소를 endpoint에 넣으세요. operations는 물품·공사·용역 목록 조회 기능 이름입니다.",
+  "_조회기간": "조달청 입찰공고정보서비스는 한 번에 조회할 수 있는 기간이 7일로 변경되었습니다(공공데이터포털 안내). days는 7 이하로 두세요.",
+  "_사용": "인증키(keys.data_go_kr)를 넣으면 입찰정보(시·도 4곳)를 이 API로 수집합니다. enabled는 예전 35개 지자체 방식(사용 안 함)입니다."
+ },
+ "allowed_hosts": [
+  "djtp.or.kr",
+  "daejeon.go.kr",
+  "sejong.go.kr",
+  "chungnam.go.kr",
+  "chungbuk.go.kr",
+  "cepa.or.kr",
+  "osco.or.kr",
+  "koagi.or.kr",
+  "dcckorea.or.kr",
+  "g2b.go.kr",
+  "kprc.or.kr"
+ ],
+ "sources": [
+  {
+   "id": "djtpbid",
+   "kind": "bids",
+   "region": "대전",
+   "name": "대전테크노파크 입찰공고",
+   "agency": "대전테크노파크",
+   "parser": "board",
+   "url": "https://www.djtp.or.kr/board.es?mid=a20103000000&bid=0103",
+   "link_pattern": "act=view",
+   "enabled": false
+  },
+  {
+   "id": "cbbids",
+   "kind": "bids",
+   "region": "충북",
+   "name": "충청북도 입찰·견적 공고",
+   "agency": "충청북도",
+   "parser": "board",
+   "url": "https://www.chungbuk.go.kr/www/selectGosiPblancList.do?key=422&pageUnit=50&searchCnd=all&searchKrwd=%EC%9E%85%EC%B0%B0",
+   "link_pattern": "selectGosiPblancView\\.do",
+   "limit": 50,
+   "enabled": false
+  },
+  {
+   "id": "cepa",
+   "kind": "bids",
+   "region": "충남",
+   "name": "충남경제진흥원 입찰공고",
+   "agency": "충남경제진흥원",
+   "parser": "board",
+   "url": "https://www.cepa.or.kr/notice/notice.do?ms=33&pm=6",
+   "link_pattern": "boardDetail\\.do",
+   "enabled": false
+  },
+  {
+   "id": "djnews",
+   "kind": "news",
+   "region": "대전",
+   "name": "대전광역시 보도자료",
+   "parser": "board",
+   "url": "https://www.daejeon.go.kr/drh/board/boardNormalList.do?boardId=normal_0189&menuSeq=6825",
+   "link_pattern": "boardNormalView\\.do"
+  },
+  {
+   "id": "djtpnews",
+   "kind": "news",
+   "region": "대전",
+   "name": "대전테크노파크 보도자료",
+   "parser": "board",
+   "url": "https://www.djtp.or.kr/board.es?mid=a20209000000&bid=0143",
+   "link_pattern": "act=view"
+  },
+  {
+   "id": "sj",
+   "kind": "news",
+   "region": "세종",
+   "name": "세종특별자치시의회 보도자료",
+   "parser": "board",
+   "url": "https://council.sejong.go.kr/mnu/noc/reportDataList.do",
+   "link_pattern": "reportDataView\\.do"
+  },
+  {
+   "id": "cn",
+   "kind": "news",
+   "region": "충남",
+   "name": "충청남도농업기술원 보도자료",
+   "parser": "rss",
+   "url": "https://cnnongup.chungnam.go.kr/api/board/rss/B0005.cs?pageUnit=30",
+   "force_https": true,
+   "limit": 30
+  },
+  {
+   "id": "cb",
+   "kind": "news",
+   "region": "충북",
+   "name": "충청북도 보도자료",
+   "parser": "board",
+   "url": "https://www.chungbuk.go.kr/www/selectBbsNttList.do?bbsNo=65&key=429",
+   "link_pattern": "selectBbsNttView\\.do"
+  },
+  {
+   "id": "oscoevents",
+   "kind": "events",
+   "region": "충북",
+   "district": "청주",
+   "venue": "청주오스코",
+   "name": "청주오스코 공식 행사일정",
+   "parser": "board",
+   "url": "https://osco.or.kr/event_schedule/event_calendar",
+   "link_pattern": "mod=document"
+  },
+  {
+   "id": "koagievents",
+   "kind": "events",
+   "region": "세종",
+   "district": "세종시",
+   "venue": "국립세종수목원",
+   "name": "국립세종수목원 전시 프로그램",
+   "parser": "board",
+   "url": "https://www.koagi.or.kr/sjna/user/bbs/BD_selectBbsList.do?q_bbsSn=1046&q_clsfNo=3",
+   "link_pattern": "BD_selectBbs\\.do"
+  },
+  {
+   "id": "dcc",
+   "kind": "events",
+   "region": "대전",
+   "district": "유성구",
+   "venue": "대전컨벤션센터",
+   "name": "대전컨벤션센터 행사일정",
+   "parser": "board",
+   "url": "https://www.dcckorea.or.kr/event/calendarList.do",
+   "link_pattern": "event/view\\.do"
+  }
+ ],
+ "approved_news": [
+  {
+   "region": "대전",
+   "source": "djnews",
+   "name": "대전광역시",
+   "limit": 8
+  },
+  {
+   "region": "세종",
+   "source": "sj",
+   "name": "세종특별자치시의회",
+   "limit": 6
+  },
+  {
+   "region": "충남",
+   "source": "cn",
+   "name": "충청남도농업기술원",
+   "limit": 6
+  },
+  {
+   "region": "충북",
+   "source": "cb",
+   "name": "충청북도",
+   "limit": 6
+  }
+ ],
+ "tourapi": {
+  "_설명": "공공데이터포털 '한국관광공사_국문 관광정보 서비스_GW' 활용신청 후 요청주소(endpoint)와 기능 이름을 명세와 맞추세요. 지역 조회 변수가 법정동 코드(lDongRegnCd)로 바뀐 경우 region_param과 region_codes를 명세대로 바꾸면 됩니다.",
+  "enabled": true,
+  "endpoint": "https://apis.data.go.kr/B551011/KorService2",
+  "op_list": "areaBasedList2",
+  "op_festival": "searchFestival2",
+  "op_detail": "detailCommon2",
+  "region_param": "areaCode",
+  "region_codes": {
+   "대전": "3",
+   "세종": "8",
+   "충북": "33",
+   "충남": "34"
+  },
+  "place_types": {
+   "12": "관광지",
+   "14": "문화시설"
+  },
+  "per_type": 12,
+  "festival_rows": 40,
+  "arrange": "Q",
+  "fetch_overview": true,
+  "max_detail_calls": 150,
+  "app_name": "KPRCDaejeon"
+ },
+ "csv_imports": [
+  {
+   "category": "특산물",
+   "file": "data/특산물.csv"
+  },
+  {
+   "category": "지역산업·주요 생산제품",
+   "file": "data/지역산업.csv"
+  }
+ ],
+ "schedule_label": "매일 06:30·13:30 자동 갱신",
+ "_schedule_설명": "schedule_label은 화면에 표시되는 갱신 주기 안내입니다. cron/작업 스케줄러에 등록한 실행 시각과 같게 적어 주세요.",
+ "board_bids_without_key": false,
+ "g2b_web": {
+  "enabled": true,
+  "days": 30,
+  "max_pages": 5,
+  "_설명": "인증키 발급 전 보조 수단: 나라장터 통합검색의 공개 조회 결과(로그인 불필요)를 시·도별로 가져옵니다. 인증키가 있으면 API를 먼저 사용합니다."
+ },
+ "sido_bids": {
+  "enabled": true,
+  "keep_closed_days": 0,
+  "_설명": "입찰정보 탭(나라장터 통합 · 대전/세종/충남/충북)과 로컬 메인 입찰정보가 함께 쓰는 kprc-bids 블록을 갱신합니다.",
+  "board_days": 7,
+  "boards": {
+   "djgosi": true,
+   "sjgosi": true,
+   "cngosi": true,
+   "cbgosi": true
+  },
+  "_게시판": "시·도 고시공고 게시판에서 최근 board_days일(기본 7일) 안의 입찰·견적·평가위원 모집·매각 공고를 가져와, 나라장터와 같은 건은 한 줄로 합치고(게시판 링크 추가) 게시판에만 있는 공고는 따로 표시합니다.",
+  "_마감": "마감 공고는 저장·표시하지 않습니다(keep_closed_days 0). 게시판 공고는 마감일이 없어 게시 후 board_days일까지만 표시합니다."
+ }
+}

@@ -54,6 +54,9 @@ final class WebBoardMapping {
             return src;
         }
         if (src.startsWith("/")) {
+            if (erpPublicUrl == null || erpPublicUrl.isBlank()) {
+                return src;
+            }
             return erpPublicUrl + src;
         }
         return src;

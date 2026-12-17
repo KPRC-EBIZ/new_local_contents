@@ -41,4 +41,28 @@ class WebBoardMappingTest {
         assertThat(WebBoardMapping.firstImageUrl("<p>없음</p>", "http://localhost:5050")).isEmpty();
         assertThat(WebBoardMapping.firstImageUrl(null, "http://localhost:5050")).isEmpty();
     }
+
+    @Test
+    void firstImageUrlKeepsRootPathWhenPublicUrlIsBlank() {
+        WebDbProperties properties = new WebDbProperties();
+        properties.setErpPublicUrl("");
+        assertThat(properties.getErpPublicUrl()).isEmpty();
+        properties.setErpPublicUrl(null);
+        assertThat(properties.getErpPublicUrl()).isEmpty();
+        properties.setErpPublicUrl("/");
+        assertThat(properties.getErpPublicUrl()).isEmpty();
+        properties.setErpPublicUrl("http://172.0.0.204:5050/");
+        assertThat(properties.getErpPublicUrl()).isEqualTo("http://172.0.0.204:5050");
+
+        String html = "<img src=\"/assets/images/upload/BO001/a.jpg\">";
+        assertThat(WebBoardMapping.firstImageUrl(html, properties.getErpPublicUrl()))
+                .isEqualTo("http://172.0.0.204:5050/assets/images/upload/BO001/a.jpg");
+        properties.setErpPublicUrl("");
+        assertThat(WebBoardMapping.firstImageUrl(html, properties.getErpPublicUrl()))
+                .isEqualTo("/assets/images/upload/BO001/a.jpg");
+        assertThat(WebBoardMapping.firstImageUrl(html, null))
+                .isEqualTo("/assets/images/upload/BO001/a.jpg");
+        assertThat(WebBoardMapping.firstImageUrl("<img src=\"https://cdn.example/a.jpg\">", ""))
+                .isEqualTo("https://cdn.example/a.jpg");
+    }
 }

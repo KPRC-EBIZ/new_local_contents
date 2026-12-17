@@ -314,9 +314,8 @@
   .lp-view .lp-section-head h2{font-size:17px;font-weight:800;margin:0;letter-spacing:-.025em;color:var(--lp-ink)}
   .lp-view .lp-scroll{overflow:auto;max-width:100%;scrollbar-color:#a4b7d3 #edf2f8}
   .lp-view table{width:100%;border-collapse:separate;border-spacing:0;color:var(--lp-ink);font-size:13px;line-height:1.45}
-  .lp-view .lp-scroll:has(.lp-reg-table){overflow:hidden}
-  .lp-view .lp-reg-table{table-layout:fixed;width:100%;min-width:0;max-width:100%}
-  .lp-view .lp-reg-table :is(th,td,.lp-item,.lp-price){white-space:nowrap;overflow:hidden;text-overflow:ellipsis;word-break:normal;overflow-wrap:normal}
+  .lp-view .lp-reg-table{table-layout:fixed;width:max-content;min-width:100%;max-width:none}
+  .lp-view .lp-reg-table :is(th,td,.lp-item,.lp-price){white-space:nowrap;overflow:visible;text-overflow:clip;word-break:normal;overflow-wrap:normal}
   .lp-view .lp-living-table{min-width:335px}
   .lp-view .lp-living-scroll{max-height:310px}
   .lp-view :is(th,td){padding:11px 12px;text-align:left;border-bottom:1px solid #e6edf6}
@@ -334,10 +333,10 @@
   .lp-view .lp-reg-table [data-lp-row]{cursor:pointer}
   .lp-view .lp-reg-table [data-selected=true] :is(th,td){background:#e9f1ff;color:#133b74}
   .lp-view .lp-reg-table [data-selected=true] th{box-shadow:inset 3px 0 #1753a5}
-  .lp-view .lp-pager{display:flex;justify-content:center;align-items:center;gap:4px;padding:14px 12px 6px}
-  .lp-view .lp-page{min-width:32px;height:32px;border:0;border-radius:8px;background:transparent;color:#64748b;font-weight:700;cursor:pointer}
-  .lp-view .lp-page[aria-current=page]{background:#3b6cff;color:#fff}
-  .lp-view .lp-page:disabled{opacity:.35;cursor:default}
+  .lp-pager{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:4px;padding:14px 12px 6px}
+  .lp-page{min-width:32px;height:32px;border:0;border-radius:8px;background:transparent;color:#64748b;font-weight:700;cursor:pointer}
+  .lp-page[aria-current=page]{background:#3b6cff;color:#fff}
+  .lp-page:disabled{opacity:.35;cursor:default}
   .lp-view .lp-living-table [data-lp-living-row]{cursor:pointer}
   .lp-view .lp-living-table [data-selected=true] :is(th,td){background:#e9f1ff;color:#133b74}
   .lp-view .lp-living-table [data-selected=true] th{box-shadow:inset 3px 0 #1753a5}

@@ -43,7 +43,7 @@
         <a href="#regional"${living?'':' aria-current="page"'}>지역별가격</a><a href="#living"${living?' aria-current="page"':''}>주요생활물가</a>
       </div></nav>
       <div class="lp-wrap lp-body">
-        <p class="lp-sample">${living?'생활물가 조회 결과가 이 표에 표시됩니다.':'2026년 11월 이후 마감 가격입니다.'}</p>
+        <p class="lp-sample" data-lp-sample>${living?'생활물가 조회 결과가 이 표에 표시됩니다.':'월별 · 협회 게시자료 기준'}</p>
         <div class="lp-panel lp-controls">
           ${living?'':`<form class="lp-form" aria-label="지역별 가격 검색">
             <label>물가 분류<select data-lp-category></select></label>
@@ -79,10 +79,14 @@
   }
   // shortcut: 기간 이력이 없어 시연 비율로 추이를 만든다. 지역별가격의 마지막 달은 표 가격 그대로.
   const pattern=[[101,103,99,102,104,102],[98,100,103,101,102,105],[102,99,100,103,101,104],[100,98,101,102,105,103]];
+  function monthLabel(point,short){
+    const year=short?String(point.year%100).padStart(2,'0'):String(point.year);
+    return `${year}.${String(point.month).padStart(2,'0')}`;
+  }
   function trendModel(kind,info){
     if(kind==='regional'){
       const points=info.row.trend||[];
-      return {trend:true,labels:points.map(point=>`${point.year}.${String(point.month).padStart(2,'0')}`),series:info.series.map(series=>({...series,points:points.map(point=>point.prices?.[series.city]??null)}))};
+      return {trend:true,labels:points.map(point=>monthLabel(point,true)),fullLabels:points.map(point=>monthLabel(point,false)),series:info.series.map(series=>({...series,points:points.map(point=>point.prices?.[series.city]??null)}))};
     }
     const list=cityList(kind);
     return {trend:true,labels:Array.from({length:6},(_,i)=>`시연 ${i+1}주`),series:info.series.map(series=>{
@@ -97,14 +101,15 @@
   function chartReadout(model,index){
     const rows=model.trend?model.series.map(s=>({...s,price:s.points[index]})):
       [{...model.series[index],price:model.series[index].value}];
-    return `<b>${model.trend?model.labels[index]:model.labels[index]+' 가격'}</b>${rows.map(({city,color,price})=>
+    const title=model.trend?(model.fullLabels?.[index]??model.labels[index]):model.labels[index]+' 가격';
+    return `<b>${title}</b>${rows.map(({city,color,price})=>
       `<span><i class="lp-chart-dot" style="--lp-series:${color}" aria-hidden="true"></i>${model.trend?city+' ':''}<strong>${price==null?'자료 없음':num(price)+'원'}</strong></span>`).join('')}`;
   }
   function chartSvg(model,unit,active){
     const {labels,series,trend}=model;
     const values=(trend?series.flatMap(s=>s.points):series.map(s=>s.value)).filter(Number.isFinite);
     if(!values.length)return '<p class="lp-chart-empty">선택한 지역에 표시할 수 있는 가격이 없습니다.</p>';
-    const W=780,H=220,L=76,R=22,T=24,B=37,plot=W-L-R,base=H-B;
+    const W=780,H=280,L=76,R=22,T=24,B=37,plot=W-L-R,base=H-B;
     const max=Math.max(...values),min=Math.min(...values);
     const raw=(trend?Math.max(max-min,max*.05):max)/4;
     const factor=10**Math.floor(Math.log10(Math.max(1,raw)));
@@ -126,9 +131,17 @@
       ${labels.map((label,i)=>`<g class="lp-point" data-lp-point="${i}" tabindex="0" role="button" aria-pressed="${i===active}" aria-label="${label} 가격 보기">
         <rect class="lp-hit" x="${L+dx*i+2}" y="${T-3}" width="${dx-4}" height="${base-T+29}" rx="5" fill="transparent"/>
         ${trend?`<line class="lp-guide" x1="${x(i)}" x2="${x(i)}" y1="${T}" y2="${base}"/>`:''}
-        <text x="${x(i)}" y="${base+23}" text-anchor="middle">${label}</text>
+        <text x="${x(i)}" y="${base+23}" text-anchor="middle">${!trend||i%4===0||i===labels.length-1?label:''}</text>
       </g>`).join('')}
     </svg>`;
+  }
+  function periodCaption(kind){
+    if(kind!=='regional')return '';
+    const info=chartInfo(kind);
+    if(!info)return '월별 · 협회 게시자료 기준';
+    const labels=trendModel(kind,info).labels;
+    if(!labels.length)return '월별 · 협회 게시자료 기준';
+    return `${labels[0]} ~ ${labels[labels.length-1]} · 월별 · 협회 게시자료 기준`;
   }
   function drawChart(root,full){
     const kind=root.dataset.lpKind,living=kind==='living',state=states[kind],card=root.querySelector('[data-lp-trend]'),info=chartInfo(kind);
@@ -136,14 +149,16 @@
     if(!info){card.innerHTML='';return;}
     if(full)card.innerHTML=`<div class="lp-section-head"><h2>${living?info.row.name+' 가격추이':'가격추이'}</h2>${living?`<p class="lp-chart-spec">${info.row.spec}</p>`:''}</div>
       <div class="lp-chart-controls">
+      <p class="lp-chart-note" data-lp-chart-note></p>
       <div class="lp-chart-switch" role="group" aria-label="그래프 유형">
         <button type="button" class="lp-chip" data-lp-chart-mode="trend">기간별 추이</button><button type="button" class="lp-chip" data-lp-chart-mode="compare">지역 비교</button>
       </div></div><div class="lp-chart-content" data-lp-chart-content></div>`;
     const model=chartModel(kind,info);
     const index=Math.min(state.chartPoint??(model.trend?model.labels.length-1:0),model.labels.length-1);
     for(const b of card.querySelectorAll('[data-lp-chart-mode]'))b.setAttribute('aria-pressed',String(b.dataset.lpChartMode===state.chartMode));
+    const note=card.querySelector('[data-lp-chart-note]');
+    if(note)note.innerHTML=kind==='regional'?(model.trend?periodCaption(kind):'조회 표에 표시한 같은 품목·규격의 확인 가격입니다.'):(model.trend?'<span class="lp-chart-tag">시연용 가상값</span> 기간별 표시 방식 예시이며, 협회 조사 이력이 아닙니다.':'조회 표에 표시한 같은 품목의 확인 가격입니다.');
     card.querySelector('[data-lp-chart-content]').innerHTML=`
-      <p class="lp-chart-note">${kind==='regional'?(model.trend?'2026년 11월 이후 마감 가격입니다.':'조회 표에 표시한 같은 품목·규격의 확인 가격입니다.'):(model.trend?'<span class="lp-chart-tag">시연용 가상값</span> 기간별 표시 방식 예시이며, 협회 조사 이력이 아닙니다.':'조회 표에 표시한 같은 품목의 확인 가격입니다.')}</p>
       <div class="lp-chart-scroll">${chartSvg(model,info.unit,index)}</div>
       <div class="lp-chart-detail" data-lp-chart-detail role="status">${chartReadout(model,index)}</div>`;
   }
@@ -278,11 +293,11 @@
         <tbody>${state.rows.slice(w.start,w.end).map((row,rowIndex)=>{const i=w.start+rowIndex;return `<tr data-lp-row="${i}" data-selected="${i===state.chartRow}" tabindex="0"><th scope="row" class="lp-cell-name">${esc(row.itemName)}</th><td class="lp-clip">${esc(row.vendorName)}</td><td class="lp-spec">${esc(row.spec)}</td><td class="lp-mid">${esc(row.unit)}</td>
           ${names.map(city=>`<td class="lp-number">${num(row.prices?.[city])}</td>`).join('')}<td class="lp-mid">${esc(row.pageNo)}</td></tr>`;}).join('')}</tbody></table></div>
         ${pagerHtml(w)}
-        <div class="lp-foot"><p>단위: 원 · 2026년 11월 이후 마감본입니다. 행을 누르면 아래 그래프에 그 품목이 표시됩니다.</p></div>`;
+        <div class="lp-foot"><p>단위: 원 · ${periodCaption(kind)}. 행을 누르면 아래 그래프에 그 품목이 표시됩니다.</p></div>`;
     }else{
       summary=`${state.category}${state.item?' / '+state.item:''}`;
       state.page=0;
-      body='<div class="lp-empty"><p>2026년 11월 이후 가격이 없습니다.</p></div>'+pagerHtml(pageWindow(0,0));
+      body='<div class="lp-empty"><p>표시할 가격이 없습니다.</p></div>'+pagerHtml(pageWindow(0,0));
     }
     const previousScroll=living?result.querySelector('.lp-living-scroll'):null;
     const offset=previousScroll?[previousScroll.scrollTop,previousScroll.scrollLeft]:null;
@@ -292,6 +307,8 @@
       const scroll=result.querySelector('.lp-living-scroll');scroll.scrollTop=offset[0];scroll.scrollLeft=offset[1];
     }
     drawChart(root,true);
+    const sample=root.querySelector('[data-lp-sample]');
+    if(sample&&!living)sample.textContent=periodCaption(kind);
     for(const button of root.querySelectorAll('[data-lp-city]'))button.setAttribute('aria-pressed',String(state.cities.has(button.dataset.lpCity)));
   }
   function selectRegionalRow(root,row){

@@ -5,6 +5,7 @@ import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.List;
 import kr.or.kprc.local.price.regional.RegionalPriceLines.Flat;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -19,7 +20,10 @@ public class RegionalPriceRepository {
 
     private static final String CATEGORIES = sql("categories.sql");
     private static final String TYPES = sql("types.sql");
-    private static final String PRICES = sql("prices.sql");
+    private static final String PUBLISHED = sql("prices-published.sql");
+    private static final String LEGACY = sql("prices-legacy.sql");
+    private static final String LATEST =
+            "SELECT MAX(SNAPSHOT_YEAR * 100 + SNAPSHOT_MONTH) FROM CLOSING_PRICE_PRESENTATION WHERE MAIN_ID = ? AND TYPE_ID = ?";
 
     private final JdbcTemplate jdbc;
 
@@ -36,7 +40,40 @@ public class RegionalPriceRepository {
     }
 
     public List<Flat> prices(String mainId, String typeId) {
-        return jdbc.query(PRICES, (rs, rowNum) -> flat(rs), mainId, typeId);
+        Integer latest = jdbc.query(LATEST, rs -> {
+            if (!rs.next()) {
+                return null;
+            }
+            Object value = rs.getObject(1);
+            if (value == null) {
+                return null;
+            }
+            return ((Number) value).intValue();
+        }, mainId, typeId);
+        if (latest == null) {
+            return List.of();
+        }
+        RegionalPricePeriod period = RegionalPricePeriod.endingAt(latest);
+        List<Flat> rows = new ArrayList<>();
+        if (period.hasPublished()) {
+            rows.addAll(jdbc.query(
+                    PUBLISHED,
+                    (rs, rowNum) -> flat(rs),
+                    mainId,
+                    typeId,
+                    period.publishedFromStamp(),
+                    period.publishedToStamp()));
+        }
+        if (period.hasLegacy()) {
+            rows.addAll(jdbc.query(
+                    LEGACY,
+                    (rs, rowNum) -> flat(rs),
+                    mainId,
+                    typeId,
+                    period.legacyFromYm(),
+                    period.legacyToYm()));
+        }
+        return List.copyOf(rows);
     }
 
     private static Flat flat(ResultSet rs) throws SQLException {

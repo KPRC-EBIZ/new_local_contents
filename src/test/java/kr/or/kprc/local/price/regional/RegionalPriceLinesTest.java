@@ -22,8 +22,27 @@ class RegionalPriceLinesTest {
         assertThat(lines.get(0).month()).isEqualTo(12);
         assertThat(lines.get(0).prices()).containsEntry("부산", 930L).containsEntry("대전", 850L);
         assertThat(lines.get(0).latest()).containsEntry("부산", 930L);
-        assertThat(lines.get(0).trend()).extracting(point -> point.year() * 100 + point.month()).containsExactly(202611, 202612);
-        assertThat(lines.get(0).trend().get(0).prices()).containsEntry("부산", 900L);
+        assertThat(lines.get(0).trend()).hasSize(36);
+        assertThat(lines.get(0).trend().get(0).year()).isEqualTo(2024);
+        assertThat(lines.get(0).trend().get(0).month()).isEqualTo(1);
+        assertThat(lines.get(0).trend().get(0).prices()).isEmpty();
+        assertThat(lines.get(0).trend().get(34).prices()).containsEntry("부산", 900L);
+        assertThat(lines.get(0).trend().get(35).prices()).containsEntry("부산", 930L);
+    }
+
+    @Test
+    void legacyMonthsJoinSameRowOnGraph() {
+        List<Line> lines = RegionalPriceLines.pivot(List.of(
+                named(2024, 1, 1, "품명", "업체", "D10", "801", "부산", 700L),
+                named(2026, 10, 1, "품명", "업체", "D10", "801", "부산", 880L),
+                named(2026, 11, 1, "품명", "업체", "D10", "801", "부산", 900L),
+                named(2026, 12, 1, "품명", "업체", "D10", "801", "부산", 930L)));
+
+        assertThat(lines).hasSize(1);
+        assertThat(lines.get(0).trend()).hasSize(36);
+        assertThat(lines.get(0).trend().get(0).prices()).containsEntry("부산", 700L);
+        assertThat(lines.get(0).trend().get(33).prices()).containsEntry("부산", 880L);
+        assertThat(lines.get(0).trend().get(35).prices()).containsEntry("부산", 930L);
     }
 
     @Test
@@ -41,20 +60,29 @@ class RegionalPriceLinesTest {
         assertThat(lines.get(0).month()).isEqualTo(1);
         assertThat(lines.get(0).version()).isEqualTo(2);
         assertThat(lines.get(0).prices()).containsEntry("부산", 500L).containsEntry("대전", 510L);
-        assertThat(lines.get(0).trend().get(1).prices()).containsEntry("부산", 300L);
+        assertThat(lines.get(0).trend()).hasSize(36);
+        assertThat(lines.get(0).trend().get(34).prices()).containsEntry("부산", 300L);
+        assertThat(lines.get(0).trend().get(35).prices()).containsEntry("부산", 500L);
     }
 
     @Test
-    void trendKeepsOnlyLatestSixMonths() {
+    void trendKeepsOnlyLatestThirtySixMonths() {
         List<Flat> flats = new java.util.ArrayList<>();
-        for (int month = 1; month <= 8; month++) {
-            flats.add(named(2026, month, 1, "품명", "업체", "D10", "801", "부산", (long) month));
+        for (int year = 2023; year <= 2026; year++) {
+            for (int month = 1; month <= 12; month++) {
+                flats.add(named(year, month, 1, "품명", "업체", "D10", "801", "부산", (long) (year * 100 + month)));
+            }
         }
         List<Line> lines = RegionalPriceLines.pivot(flats);
 
-        assertThat(lines.get(0).month()).isEqualTo(8);
-        assertThat(lines.get(0).trend()).extracting(point -> point.month()).containsExactly(3, 4, 5, 6, 7, 8);
-        assertThat(lines.get(0).prices()).containsEntry("부산", 8L);
+        assertThat(lines.get(0).year()).isEqualTo(2026);
+        assertThat(lines.get(0).month()).isEqualTo(12);
+        assertThat(lines.get(0).trend()).hasSize(36);
+        assertThat(lines.get(0).trend().get(0).year()).isEqualTo(2024);
+        assertThat(lines.get(0).trend().get(0).month()).isEqualTo(1);
+        assertThat(lines.get(0).trend().get(35).year()).isEqualTo(2026);
+        assertThat(lines.get(0).trend().get(35).month()).isEqualTo(12);
+        assertThat(lines.get(0).prices()).containsEntry("부산", 202612L);
     }
 
     @Test

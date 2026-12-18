@@ -1,6 +1,7 @@
 package kr.or.kprc.local.price.regional;
 
 import java.math.BigDecimal;
+import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -10,10 +11,10 @@ import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/** 한 품목은 가장 최근 월의 가장 높은 버전 한 줄이다. 지역은 열이고, 추이는 최근 6개월이다. */
+/** 한 품목은 가장 최근 월의 가장 높은 버전 한 줄이다. 지역은 열이고, 추이는 최근 36개월이다. */
 public final class RegionalPriceLines {
 
-    private static final int MONTHS = 6;
+    private static final int MONTHS = 36;
 
     private RegionalPriceLines() {
     }
@@ -78,14 +79,7 @@ public final class RegionalPriceLines {
                 trend.computeIfAbsent(stamp, key -> new Mutable(flat)).put(flat);
             }
             Mutable row = trend.get(latestStamp);
-            List<MonthPoint> points = new ArrayList<>();
-            for (Mutable month : trend.values()) {
-                points.add(new MonthPoint(month.flat.year(), month.flat.month(), month.namedPrices()));
-            }
-            points.sort(Comparator.comparingInt(point -> point.year() * 100 + point.month()));
-            if (points.size() > MONTHS) {
-                points.subList(0, points.size() - MONTHS).clear();
-            }
+            List<MonthPoint> points = fillMonths(latestStamp, trend);
             Map<String, Long> prices = row.namedPrices();
             lines.add(new Line(
                     row.flat.itemName(),
@@ -107,6 +101,22 @@ public final class RegionalPriceLines {
                 .thenComparing(line -> norm(line.vendorName()))
                 .thenComparing(Line::spec, RegionalPriceLines::compareSpec));
         return List.copyOf(lines);
+    }
+
+    /** 최신 월부터 36칸. 없는 달은 빈 가격으로 두어 그래프 가로축을 맞춘다. */
+    private static List<MonthPoint> fillMonths(int latestStamp, Map<Integer, Mutable> trend) {
+        YearMonth end = YearMonth.of(latestStamp / 100, latestStamp % 100);
+        YearMonth start = end.minusMonths(MONTHS - 1L);
+        List<MonthPoint> points = new ArrayList<>(MONTHS);
+        for (YearMonth month = start; !month.isAfter(end); month = month.plusMonths(1)) {
+            int stamp = month.getYear() * 100 + month.getMonthValue();
+            Mutable values = trend.get(stamp);
+            points.add(new MonthPoint(
+                    month.getYear(),
+                    month.getMonthValue(),
+                    values == null ? Map.of() : values.namedPrices()));
+        }
+        return points;
     }
 
     /** 규격에 나온 수를 앞에서부터 크기순으로 비교하고, 수가 같으면 원래 문구로 비교한다. */

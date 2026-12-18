@@ -1,3 +1,6 @@
+/* 지역별가격·주요생활물가.
+   분류·품종 검색과 지역 비교, 표, 추이 그래프를 그린다.
+   지역별 가격은 /api/regional-prices/sheet 를 읽고, 같은 조회는 잠깐 재사용한다. */
 
 (() => {
   'use strict';
@@ -5,7 +8,11 @@
   const consumerCities=['서울','부산','대전','대구','광주'];
   const livingRows=[];
   const states={regional:{mainId:'',typeId:'',category:'',item:'',rows:null,cities:new Set(['부산','대전','대구','광주']),chartRow:0,chartMode:'trend',chartPoint:null,page:0},living:{cities:new Set(['대구']),chartRow:0,chartMode:'trend',chartPoint:null}};
+  // shortcut: 세션 메모리만·공개 API 응답만. 로그인 연동·만료 정책을 바꿀 때 교체
+  const SHEET_MEM_TTL=30*60*1000, SHEET_MEM_MAX=8;
+  const sheetMem=new Map();
   const PAGE_SIZE=10, GROUP_SIZE=5;
+  /* 10건씩 페이지 번호 */
   function pageWindow(total, page){
     const totalPages=Math.max(1, Math.ceil(total/PAGE_SIZE));
     page=Math.min(Math.max(page,0), totalPages-1);
@@ -23,6 +30,7 @@
   const cityList=kind=>kind==='living'?consumerCities:cities;
   const selected=kind=>cityList(kind).filter(name=>states[kind].cities.has(name));
   const choice=(items,selectedId)=>items.map(item=>`<option value="${esc(item.id)}"${item.id===selectedId?' selected':''}>${esc(item.name)}</option>`).join('');
+  /* 비교할 지역 버튼 */
   function cityControls(kind){
     const state=states[kind];
     const living=kind==='living';
@@ -30,6 +38,7 @@
       <p class="lp-cap">비교할 지역</p><div class="lp-chiprow">${cityList(kind).map(name=>`<button type="button" class="lp-chip" data-lp-city="${name}" aria-pressed="${state.cities.has(name)}">${name}</button>`).join('')}</div>
       <p class="lp-help" data-lp-help aria-live="polite">${living?'도시 이름을 누르면 표의 가격 열이 켜지거나 꺼집니다.':'최대 6개 지역을 동시에 비교할 수 있습니다.'}</p></fieldset>`;
   }
+  /* 지역별가격·생활물가 화면 뼈대 */
   function render(kind,mobile){
     const living=kind==='living';
     const state=states[kind];
@@ -69,6 +78,7 @@
     return mark?name+mark:name;
   }
   const palette=['#1d55aa','#7b449e','#087d72','#ac4a12','#a33563','#62772c','#156480','#623ca0','#496d39','#905717','#6365a1','#8b4966'];
+  /* 선택 품목의 지역별 그래프 값 */
   function chartInfo(kind){
     const state=states[kind],living=kind==='living',list=cityList(kind);
     const rows=living?livingRows.map(([name,spec,...values])=>({name,spec,values})): (state.rows||[]);
@@ -143,6 +153,7 @@
     if(!labels.length)return '월별 · 협회 게시자료 기준';
     return `${labels[0]} ~ ${labels[labels.length-1]} · 월별 · 협회 게시자료 기준`;
   }
+  /* 추이·비교 그래프 */
   function drawChart(root,full){
     const kind=root.dataset.lpKind,living=kind==='living',state=states[kind],card=root.querySelector('[data-lp-trend]'),info=chartInfo(kind);
     card.hidden=!info;
@@ -219,6 +230,7 @@
     state.fixedWidths=widths;
     return widths;
   }
+  /* 지역 열 너비를 글자에 맞춘다 */
   function layoutRegionalTable(table){
     const scroll=table&&table.parentElement;
     if(!scroll||scroll.clientWidth<=0||!table.tBodies[0]||!table.tBodies[0].rows[0])return;
@@ -268,6 +280,7 @@
     observer.observe(table.parentElement);
     layoutRegionalTable(table);
   }
+  /* 조회 결과 표와 그래프를 채운다 */
   function draw(root){
     const kind=root.dataset.lpKind;
     const state=states[kind];
@@ -323,6 +336,7 @@
       card.scrollIntoView({block:'start',behavior});
     }
   }
+  /* 검색·지역·페이지 클릭 */
   function bind(root){
     if(!root)return;
     const kind=root.dataset.lpKind;
@@ -335,7 +349,9 @@
       cat.addEventListener('change',()=>{loadRegional(root,cat.value,'',true);});
       form.addEventListener('submit',event=>{
         event.preventDefault();state.chartRow=0;state.chartPoint=null;state.page=0;
-        loadRegional(root,cat.value,prod.value,false).then(()=>{draw(root);hint.textContent=`${state.category} / ${state.item} 검색 결과를 표시했습니다.`;});
+        const pending=loadRegional(root,cat.value,prod.value,false);
+        draw(root);
+        pending.then(()=>{draw(root);hint.textContent=`${state.category} / ${state.item} 검색 결과를 표시했습니다.`;});
       });
     }
     root.addEventListener('pointerover',event=>activatePoint(root,event.target.closest('[data-lp-point]')));
@@ -375,31 +391,66 @@
       state.chartPoint=null;draw(root);
       hint.textContent=`비교 지역 ${state.cities.size}개 선택${kind==='regional'?' · 최대 6개':''}`;
     });
-    if(kind==='regional')loadRegional(root,state.mainId,state.typeId,false).then(()=>draw(root)).catch(()=>{state.rows=[];draw(root);hint.textContent='가격을 불러오지 못했습니다.';});
-    else draw(root);
+    if(kind==='regional'){
+      const warm=memGet(state.mainId,state.typeId,false);
+      if(warm)applySheet(root,warm,false);
+      draw(root);
+      loadRegional(root,state.mainId,state.typeId,false).then(()=>draw(root)).catch(()=>{state.rows=[];draw(root);hint.textContent='가격을 불러오지 못했습니다.';});
+    }else draw(root);
   }
+  /* 같은 조건의 조회 결과를 잠깐 재사용 */
+  function memKey(mainId,typeId,listsOnly){
+    return (listsOnly?'1':'0')+'|'+((mainId||'')+'|'+(typeId||''));
+  }
+  function memGet(mainId,typeId,listsOnly){
+    const key=memKey(mainId,typeId,listsOnly);
+    const hit=sheetMem.get(key);
+    if(!hit)return null;
+    if(Date.now()>hit.exp){sheetMem.delete(key);return null;}
+    return hit.sheet;
+  }
+  function memPut(mainId,typeId,listsOnly,sheet){
+    const resolvedMain=sheet.mainId||mainId||'';
+    const resolvedType=listsOnly?'':(sheet.typeId||typeId||'');
+    const key=memKey(resolvedMain,resolvedType,listsOnly);
+    sheetMem.set(key,{sheet,exp:Date.now()+SHEET_MEM_TTL});
+    if(!listsOnly&&!mainId&&!typeId)sheetMem.set(memKey('','',false),{sheet,exp:Date.now()+SHEET_MEM_TTL});
+    while(sheetMem.size>SHEET_MEM_MAX){
+      const oldest=sheetMem.keys().next().value;
+      if(oldest===key)break;
+      sheetMem.delete(oldest);
+    }
+  }
+  function applySheet(root,sheet,listsOnly){
+    const state=states.regional;
+    state.mainId=sheet.mainId||'';
+    state.typeId=sheet.typeId||'';
+    state.category=sheet.mainName||'';
+    state.item=sheet.typeName||'';
+    if(!listsOnly)state.rows=sheet.rows||[];
+    const cat=root.querySelector('[data-lp-category]');
+    const prod=root.querySelector('[data-lp-product]');
+    if(cat)cat.innerHTML=choice(sheet.mains||[],sheet.mainId);
+    if(prod)prod.innerHTML=choice((sheet.types||[]).slice().sort((a,b)=>(a.name||'').localeCompare(b.name||'','ko')),sheet.typeId);
+  }
+  /* 가격표 API */
   function loadRegional(root,mainId,typeId,listsOnly){
+    const warm=memGet(mainId,typeId,listsOnly);
+    if(warm)applySheet(root,warm,listsOnly);
     const query=new URLSearchParams();
     if(mainId)query.set('mainId',mainId);
     if(typeId)query.set('typeId',typeId);
     if(listsOnly)query.set('listsOnly','true');
-    return fetch('/api/regional-prices/sheet?'+query).then(response=>{
+    const url=(window.__KPRC_CTX||'')+'/api/regional-prices/sheet?'+query;
+    return fetch(url).then(response=>{
       if(!response.ok)throw new Error('sheet');
       return response.json();
     }).then(sheet=>{
-      const state=states.regional;
-      state.mainId=sheet.mainId||'';
-      state.typeId=sheet.typeId||'';
-      state.category=sheet.mainName||'';
-      state.item=sheet.typeName||'';
-      if(!listsOnly)state.rows=sheet.rows||[];
-      const cat=root.querySelector('[data-lp-category]');
-      const prod=root.querySelector('[data-lp-product]');
-      if(cat)cat.innerHTML=choice(sheet.mains||[],sheet.mainId);
-      if(prod)prod.innerHTML=choice((sheet.types||[]).slice().sort((a,b)=>(a.name||'').localeCompare(b.name||'','ko')),sheet.typeId);
+      applySheet(root,sheet,listsOnly);
+      memPut(mainId,typeId,listsOnly,sheet);
     });
   }
-  // Preserve the portal's existing hashes, router, and every unrelated screen.
+  // PC·모바일 라우터가 이 화면을 부른다. 다른 화면은 그대로 둔다.
   renderRegional=()=>render(REG_TAB==='living'?'living':'regional',false);
   bindRegional=()=>bind(document.querySelector('#app [data-lp-kind]'));
   m_renderRegional=tab=>render(tab==='living'?'living':'regional',true);

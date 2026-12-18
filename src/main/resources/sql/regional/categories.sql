@@ -1,3 +1,6 @@
+-- 지역별 가격표: 대분류(MAIN) 목록
+-- RegionalPriceRepository.categories() 에서 사용
+-- 2026.11 이후 스냅샷만 대상 (그 이전은 legacy 경로)
 SELECT MAIN_ID, MAX(MAIN_NAME) AS MAIN_NAME
 FROM CLOSING_PRICE_PRESENTATION
 WHERE (SNAPSHOT_YEAR * 100 + SNAPSHOT_MONTH) >= 202611

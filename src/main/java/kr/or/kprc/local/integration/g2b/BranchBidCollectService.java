@@ -8,6 +8,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
+/** 지회별 나라장터 입찰을 조회해 스냅샷으로 저장한다. */
 @Service
 public class BranchBidCollectService {
 
@@ -17,6 +18,7 @@ public class BranchBidCollectService {
     private final BranchG2bBidClient client;
     private final SnapshotStore snapshots;
 
+    /** 설정·나라장터 클라이언트·저장소를 받는다. */
     public BranchBidCollectService(BranchBidCollectProperties properties, BranchG2bBidClient client,
             SnapshotStore snapshots) {
         this.properties = properties;
@@ -24,10 +26,12 @@ public class BranchBidCollectService {
         this.snapshots = snapshots;
     }
 
+    /** 지회 입찰 스냅샷 상대 경로({지회}/bids.json). */
     public static String bidsPath(String branchId) {
         return branchId + "/bids.json";
     }
 
+    /** 등록된 모든 지회를 순서대로 수집한다. */
     public synchronized Map<String, Object> collectAll() {
         Map<String, Object> out = new LinkedHashMap<>();
         for (String id : BranchBidCatalog.BRANCHES.keySet()) {
@@ -36,6 +40,7 @@ public class BranchBidCollectService {
         return out;
     }
 
+    /** 한 지회 입찰을 수집한다. 미등록·비활성·키 없음이면 상태만 반환. */
     public synchronized Map<String, Object> collect(String branchId) {
         Map<String, Object> meta = new LinkedHashMap<>();
         meta.put("branch", branchId);
@@ -67,7 +72,7 @@ public class BranchBidCollectService {
             log.info("{} 입찰 스냅샷 저장: {}건", branchId, n);
         } catch (Exception ex) {
             meta.put("status", "FAILED");
-            meta.put("error", ex.getMessage() == null ? ex.getClass().getSimpleName() : ex.getMessage());
+            meta.put("error", "upstream_failed");
             log.warn("{} 입찰 API 수집 실패(직전 스냅샷 유지)", branchId, ex);
         }
         return meta;

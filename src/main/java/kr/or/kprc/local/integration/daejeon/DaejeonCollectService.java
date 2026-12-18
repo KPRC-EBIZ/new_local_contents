@@ -12,11 +12,15 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
+/** 대전충청 입찰·관광을 한 번에 수집해 스냅샷으로 저장한다. */
 @Service
 public class DaejeonCollectService {
 
+    /** 입찰 스냅샷 경로. */
     public static final String BIDS_PATH = "daejeon/bids.json";
+    /** 관광(장소·축제) 스냅샷 경로. */
     public static final String TOUR_PATH = "daejeon/tour.json";
+    /** 이번 수집 결과 메타 경로. */
     public static final String META_PATH = "daejeon/meta.json";
 
     private static final Logger log = LoggerFactory.getLogger(DaejeonCollectService.class);
@@ -27,6 +31,7 @@ public class DaejeonCollectService {
     private final TourApiClient tour;
     private final SnapshotStore snapshots;
 
+    /** 설정·지회 입찰 수집·관광 클라이언트·저장소를 받는다. */
     public DaejeonCollectService(DaejeonCollectProperties properties, BranchBidCollectService branchBids,
             TourApiClient tour, SnapshotStore snapshots) {
         this.properties = properties;
@@ -35,6 +40,7 @@ public class DaejeonCollectService {
         this.snapshots = snapshots;
     }
 
+    /** 인증키가 있으면 입찰·관광을 수집하고, 실행 메타를 저장한다. */
     public synchronized Map<String, Object> collect() {
         Map<String, Object> meta = new LinkedHashMap<>();
         meta.put("runAt", ZonedDateTime.now(KST).format(DateTimeFormatter.ISO_OFFSET_DATE_TIME));
@@ -74,8 +80,7 @@ public class DaejeonCollectService {
                     results.put("tour", Map.of("status", "OK", "places", places, "festivals", festivals));
                     log.info("대전 관광 스냅샷 저장: 장소 {} · 축제 {}", places, festivals);
                 } catch (Exception ex) {
-                    results.put("tour", Map.of("status", "FAILED", "error",
-                            ex.getMessage() == null ? ex.getClass().getSimpleName() : ex.getMessage()));
+                    results.put("tour", Map.of("status", "FAILED", "error", "upstream_failed"));
                     log.warn("대전 TourAPI 수집 실패(직전 스냅샷 유지)", ex);
                 }
             }

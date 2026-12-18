@@ -21,7 +21,9 @@
 | `kprc.collect.{지회}.cron` | 입찰 수집. 요구사항 1일 2회(06:30·13:30). 대전 06:30 / 부산 06:35 / 대구 06:40 / 광주 06:45 (오후 동일) |
 | 광주 마감 저장 | 광주만 최근 7일 **진행중·마감**을 스냅샷에 남김. 화면에서 「진행 중 공고」/「최근 공고」로 나눔. 타 지회는 진행중만 |
 
-키가 없으면 수집은 건너뛰고 **기존 스냅샷만** 읽습니다. 수동 수집: `POST /internal/daejeon/collect`.
+키가 없으면 수집은 건너뛰고 **기존 스냅샷만** 읽습니다. 수동 수집: `POST /internal/daejeon/collect` (헤더 `X-KPRC-Internal-Token: <kprc.internal.token>` 필수. 환경변수 `KPRC_INTERNAL_TOKEN`).
+
+보드 push(`POST /api/local-notices`, `/api/local-cards`)도 같은 토큰이 필요합니다.
 
 지회 문서(`/branch-documents/daejeon`) 응답에 `#kprc-bids`와 `window.__KPRC_DAEJEON_TOUR__`를 주입합니다. 메인 입찰(`app-17.js`)은 `#kprc-bids`를 읽습니다.
 

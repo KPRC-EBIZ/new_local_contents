@@ -9,17 +9,20 @@ import org.springframework.web.util.UriComponentsBuilder;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
+/** 공공데이터포털 JSON API 호출과 응답 풀기. */
 public final class PublicDataHttp {
 
     private PublicDataHttp() {
     }
 
+    /** 읽기 제한 시간이 있는 RestClient. */
     public static RestClient client(Duration timeout) {
         JdkClientHttpRequestFactory factory = new JdkClientHttpRequestFactory();
         factory.setReadTimeout(timeout);
         return RestClient.builder().requestFactory(factory).build();
     }
 
+    /** serviceKey와 쿼리를 붙여 JSON을 받는다. 빈 응답은 예외. */
     public static JsonNode getJson(RestClient client, ObjectMapper mapper, String baseUrl, String operation,
             String serviceKey, Map<String, ?> params) {
         UriComponentsBuilder builder = UriComponentsBuilder
@@ -38,6 +41,7 @@ public final class PublicDataHttp {
         return mapper.readTree(body);
     }
 
+    /** body.items(또는 item)를 꺼낸다. 결과코드가 실패면 예외. */
     public static JsonNode items(JsonNode root) {
         JsonNode response = unwrapResponse(root);
         JsonNode header = response.path("header");
@@ -59,11 +63,13 @@ public final class PublicDataHttp {
         return item;
     }
 
+    /** body.totalCount. 없으면 0. */
     public static int totalCount(JsonNode root) {
         JsonNode n = unwrapResponse(root).path("body").path("totalCount");
         return n.isNumber() ? n.asInt() : 0;
     }
 
+    /** 필드 문자열. 없으면 빈 문자열. */
     public static String text(JsonNode node, String field) {
         JsonNode v = node.path(field);
         return v.isMissingNode() || v.isNull() ? "" : v.asString().trim();

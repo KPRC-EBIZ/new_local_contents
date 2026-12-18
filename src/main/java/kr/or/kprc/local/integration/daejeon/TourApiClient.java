@@ -20,22 +20,26 @@ import org.springframework.web.client.RestClient;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
+/** 한국관광공사 KorService2로 대전충청 장소·축제를 수집한다. */
 @Component
 public class TourApiClient {
 
     private static final ZoneId KST = ZoneId.of("Asia/Seoul");
     private static final DateTimeFormatter DAY = DateTimeFormatter.BASIC_ISO_DATE;
+    /** 주소에서 시·군·구 이름을 뽑는다. */
     private static final Pattern DISTRICT = Pattern.compile(
             "(?:대전광역시|세종특별자치시|충청남도|충청북도|충남|충북)?\\s*([가-힣]+(?:시|군|구))");
 
     private final DaejeonCollectProperties properties;
     private final ObjectMapper mapper;
 
+    /** 관광 수집 설정과 JSON 매퍼를 받는다. */
     public TourApiClient(DaejeonCollectProperties properties, ObjectMapper mapper) {
         this.properties = properties;
         this.mapper = mapper;
     }
 
+    /** 지역별 장소·축제 스냅샷 맵을 만든다. 저장은 호출 쪽이 한다. */
     public Map<String, Object> fetchTourSnapshot(String serviceKey) {
         DaejeonCollectProperties.Tour tour = properties.getTour();
         RestClient client = PublicDataHttp.client(properties.getTimeout());

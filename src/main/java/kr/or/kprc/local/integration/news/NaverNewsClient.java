@@ -8,6 +8,7 @@ import org.springframework.web.util.UriComponentsBuilder;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
+/** 네이버 API Hub 뉴스 검색을 호출한다. */
 @Component
 public class NaverNewsClient {
 
@@ -15,12 +16,14 @@ public class NaverNewsClient {
     private final ObjectMapper mapper;
     private final RestClient client;
 
+    /** 설정 타임아웃으로 HTTP 클라이언트를 만든다. */
     public NaverNewsClient(NaverNewsProperties properties, ObjectMapper mapper) {
         this.properties = properties;
         this.mapper = mapper;
         this.client = PublicDataHttp.client(properties.getTimeout());
     }
 
+    /** 검색어로 뉴스를 조회해 JSON으로 반환한다. 빈 응답은 예외. */
     public JsonNode search(String query) {
         String base = properties.getBaseUrl().replaceAll("/$", "");
         String path = properties.getNewsPath().startsWith("/")

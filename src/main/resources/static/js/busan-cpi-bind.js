@@ -1,3 +1,7 @@
+/* 부산 지회 소비자물가.
+   서버가 넣은 __KPRC_BUSAN_CPI__ 로 지수, 등락, 지역 비교표를 그린다. */
+
+/* 물가 카드와 지역 비교표 */
 function bindBusanCpi() {
   var data = window.__KPRC_BUSAN_CPI__;
   var view = data && data.view;
@@ -79,6 +83,7 @@ function bindBusanCpi() {
   });
 }
 
+/* 등락률. 오르면 ▲, 내리면 ▼ */
 function rateNode(value) {
   var span = document.createElement('span');
   if (value == null || value === '') {

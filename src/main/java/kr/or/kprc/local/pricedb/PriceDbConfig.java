@@ -8,9 +8,11 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.jdbc.core.JdbcTemplate;
 
+/** 가격 DB용 Oracle DataSource와 JdbcTemplate. enabled=true 일 때만 등록. */
 @Configuration
 public class PriceDbConfig {
 
+    /** url·username이 없으면 기동을 중단한다. */
     @Bean(name = "priceDataSource")
     @ConditionalOnProperty(prefix = "kprc.price-db", name = "enabled", havingValue = "true")
     DataSource priceDataSource(PriceDbProperties properties) {
@@ -25,6 +27,7 @@ public class PriceDbConfig {
                 .build();
     }
 
+    /** 가격 조회 전용 JDBC */
     @Bean(name = "priceJdbcTemplate")
     @ConditionalOnProperty(prefix = "kprc.price-db", name = "enabled", havingValue = "true")
     JdbcTemplate priceJdbcTemplate(@Qualifier("priceDataSource") DataSource priceDataSource) {

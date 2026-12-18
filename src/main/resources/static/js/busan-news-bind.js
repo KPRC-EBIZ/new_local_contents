@@ -1,3 +1,6 @@
+/* 부산 지회 지역뉴스.
+   __KPRC_BUSAN_NEWS__ 를 5건씩 보여주고 페이지를 넘긴다. */
+
 function bindBusanNews() {
   var data = window.__KPRC_BUSAN_NEWS__;
   var box = document.getElementById('busan-news');

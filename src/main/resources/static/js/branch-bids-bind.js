@@ -16,6 +16,7 @@
     return B.updated || B.updatedAt || '';
   }
 
+  /* 스냅샷 한 건을 화면 필드로 맞춘다 */
   function mapCommon(x) {
     return {
       type: x.type || x.kind || '기타',
@@ -37,6 +38,7 @@
 
   var items = B.items.map(mapCommon).filter(function (x) { return x.title; });
 
+  /* 광주 입찰표 */
   if (id === 'gwangju') {
     if (typeof window.setGwangjuBids === 'function') {
       window.setGwangjuBids(items, true, stamp(), B.note || '');
@@ -48,6 +50,7 @@
     return;
   }
 
+  /* 대구 입찰표 */
   if (id === 'daegu') {
     if (typeof window.__kprcDaeguSetBids === 'function') {
       window.__kprcDaeguSetBids(items, B.updatedAt || stamp());
@@ -99,6 +102,7 @@
     return;
   }
 
+  /* 부산 입찰표 */
   if (id === 'busan') {
     if (typeof window.setBusanBids === 'function') {
       window.setBusanBids(items, stamp());
@@ -138,6 +142,7 @@
     return;
   }
 
+  /* 대전은 페이지 쪽 load 가 스냅샷을 다시 읽게 한다 */
   if (id === 'daejeon' && typeof window.load === 'function') {
     try {
       if (window.D) window.D = null;

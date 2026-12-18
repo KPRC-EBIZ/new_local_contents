@@ -14,11 +14,13 @@ import org.springframework.web.client.RestClient;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
+/** 대전충청 35개 지자체 나라장터 입찰을 조회한다. 지회 공통 수집은 BranchG2bBidClient를 쓴다. */
 @Component
 public class G2bBidApiClient {
 
     private static final ZoneId KST = ZoneId.of("Asia/Seoul");
     private static final DateTimeFormatter ISO_MIN = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm");
+    /** 나라장터 공고 상세 URL. {no}·{ord}를 공고번호·차수로 바꾼다. */
     private static final String DETAIL = "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo={no}&bidPbancOrd={ord}";
 
     /** 엑셀·Python 수집기 기준 35개 지자체(시·도 본청 + 시군구). */
@@ -36,11 +38,13 @@ public class G2bBidApiClient {
     private final DaejeonCollectProperties properties;
     private final ObjectMapper mapper;
 
+    /** 대전 수집 설정과 JSON 매퍼를 받는다. */
     public G2bBidApiClient(DaejeonCollectProperties properties, ObjectMapper mapper) {
         this.properties = properties;
         this.mapper = mapper;
     }
 
+    /** 대전·세종·충남·충북 입찰을 조회·정제해 저장용 맵으로 반환한다. */
     public Map<String, Object> fetchBidBlock(String serviceKey) {
         DaejeonCollectProperties.G2b g = properties.getG2b();
         RestClient client = PublicDataHttp.client(properties.getTimeout());
@@ -284,9 +288,11 @@ public class G2bBidApiClient {
         return a != null && !a.isBlank() ? a : (b == null ? "" : b);
     }
 
+    /** 시·도 본청. code는 나라장터 기관코드, subs는 시군구. */
     private record Target(String key, String region, String top, String code, List<String> subs) {
     }
 
+    /** 매칭된 기관. district는 시군구, 본청이면 빈 문자열. */
     record Match(String key, String region, String top, String district) {
     }
 }

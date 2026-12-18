@@ -10,9 +10,11 @@ import java.util.Map;
 /** 총지수 시계열로 화면용 전월비·전년동월비를 만든다. 비율은 API에 없다. */
 public final class KosisCpiView {
 
+    /** 지역코드·기간(yyyyMM)·총지수 한 점. */
     public record Point(String code, String period, String index) {
     }
 
+    /** 화면 지역: 코드, 이름, 배지. 부산만 「우리 지역」. */
     private static final String[][] REGIONS = {
             {"T10", "전국", ""},
             {"T12", "부산", "우리 지역"},
@@ -23,6 +25,7 @@ public final class KosisCpiView {
     private KosisCpiView() {
     }
 
+    /** 최신 월 기준 지역별 지수·전월비·전년동월비와 부산 추이를 만든다. 부산 총지수가 없으면 null. */
     public static Map<String, Object> build(List<Point> points, String unit) {
         Map<String, String> index = new LinkedHashMap<>();
         String latest = "";

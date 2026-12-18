@@ -10,17 +10,20 @@ import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.JsonNode;
 
+/** 대전 입찰 스냅샷(daejeon/bids.json)을 공고 목록으로 읽는다. */
 @Component
 @Primary
 public class SnapshotDaejeonBidClient implements DaejeonBidClient {
 
     private final SnapshotStore snapshots;
 
+    /** 입찰 스냅샷을 읽을 저장소를 받는다. */
     public SnapshotDaejeonBidClient(SnapshotStore snapshots) {
         this.snapshots = snapshots;
     }
 
     @Override
+    /** 스냅샷 공고를 반환한다. 파일이 없으면 미연결. */
     public ApiResult<List<BranchNoticeRow>> bids() {
         return snapshots.read(DaejeonCollectService.BIDS_PATH)
                 .map(this::toResult)

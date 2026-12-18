@@ -21,20 +21,27 @@ import org.springframework.util.StreamUtils;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 
+/** 지회 원본 HTML을 읽어 스냅샷과 스크립트를 끼워 넣고 내려준다. */
 @Controller
 public class BranchDocumentController {
 
+    /** 지원하는 지회 id. */
     private static final Set<String> BRANCHES = Set.of("busan", "daejeon", "daegu", "gwangju");
+    /** 원본 HTML의 head 시작 태그. 스크립트를 그 뒤에 넣는다. */
     private static final Pattern HEAD = Pattern.compile("<head[^>]*>", Pattern.CASE_INSENSITIVE);
+    /** 원본에 박힌 입찰 JSON 스크립트 블록. */
     private static final Pattern BID_BLOCK = Pattern.compile(
             "<script\\s+type=\"application/json\"\\s+id=\"kprc-bids\">[\\s\\S]*?</script>",
             Pattern.CASE_INSENSITIVE);
 
+    /** 지회·스냅샷 시각이 같으면 만든 HTML을 재사용한다. */
     private final Map<String, CachedDoc> cache = new ConcurrentHashMap<>();
+    /** API 자리표시 모달 HTML. */
     private final String modalHtml;
     private final BranchPendingFeed feed;
     private final SnapshotStore snapshots;
 
+    /** 모달 HTML을 읽고 피드·스냅샷 저장소를 받는다. */
     public BranchDocumentController(BranchPendingFeed feed, SnapshotStore snapshots) throws IOException {
         this.feed = feed;
         this.snapshots = snapshots;
@@ -76,6 +83,7 @@ public class BranchDocumentController {
                 + "\",\"items\":[],\"updatedAt\":\"\",\"mode\":\"스냅샷 없음 · 수집 후 표시\"}");
     }
 
+    /** 캐시하지 않는 JSON 응답. */
     private static ResponseEntity<String> noStoreJson(String body) {
         return ResponseEntity.ok()
                 .header("Cache-Control", "no-store, no-cache, must-revalidate")
@@ -84,6 +92,7 @@ public class BranchDocumentController {
                 .body(body);
     }
 
+    /** 지회 원본 HTML에 실시간 데이터를 넣어 반환한다. 캐시 키가 같으면 재사용한다. */
     @GetMapping("/branch-documents/{branchId}")
     public ResponseEntity<String> document(@PathVariable String branchId, HttpServletRequest request) {
         if (!BRANCHES.contains(branchId)) {
@@ -117,6 +126,7 @@ public class BranchDocumentController {
                 .body(html);
     }
 
+    /** 원본 HTML에 입찰·뉴스·물가·관광 스냅샷과 연동 스크립트를 끼워 넣는다. */
     private String load(String branchId, String contextPath) {
         try {
             String html = StreamUtils.copyToString(
@@ -188,6 +198,7 @@ public class BranchDocumentController {
         }
     }
 
+    /** 스냅샷 입찰 JSON으로 #kprc-bids 블록을 바꾸거나 본문 끝에 넣는다. */
     private String injectKprcBids(String html, String branchId) {
         Optional<String> raw = snapshots.readRaw(branchId + "/bids.json");
         if (raw.isEmpty()) {
@@ -236,10 +247,12 @@ public class BranchDocumentController {
         return html;
     }
 
+    /** JS 작은따옴표 문자열로 이스케이프한다. */
     private static String quoteJs(String value) {
         return "'" + value.replace("\\", "\\\\").replace("'", "\\'") + "'";
     }
 
+    /** 원본 HTML 수정 시각. 캐시 키에 쓴다. 읽지 못하면 0. */
     private static long htmlResourceStamp(String branchId) {
         try {
             return new ClassPathResource("branch/orig-" + branchId + ".html").lastModified();
@@ -248,6 +261,7 @@ public class BranchDocumentController {
         }
     }
 
+    /** 캐시에 넣는 HTML 한 건. */
     private record CachedDoc(String html) {
     }
 }

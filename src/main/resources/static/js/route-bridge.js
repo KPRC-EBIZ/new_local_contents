@@ -1,8 +1,12 @@
+/* 화면 이름(#prices)과 주소(/prices)를 서로 바꾼다.
+   해시 링크와 뒤로 가기를 PC·모바일 라우터에 넘긴다. */
+
 (function () {
   function ctx() {
     return window.__KPRC_CTX || '';
   }
 
+  /* 화면 이름 → 주소 */
   function routeToPath(route) {
     route = String(route || 'home').replace(/^#/, '');
     if (route === 'home') return '/';
@@ -24,6 +28,7 @@
     return '/';
   }
 
+  /* 주소 → 화면 이름 */
   function pathToRoute(pathname) {
     var path = pathname || '/';
     var prefix = ctx();
@@ -70,6 +75,7 @@
     if (location.pathname !== url) history.replaceState({route: window.__KPRC_ROUTE}, '', url);
   };
 
+  /* 화면 이동. 주소만 바꾸고 라우터를 다시 그린다 */
   window.kprcGo = function (route, replace) {
     route = String(route || 'home').replace(/^#/, '');
     if (!isAppRoute(route)) return;
@@ -83,6 +89,7 @@
     if (typeof window.m_route === 'function') window.m_route();
   };
 
+  /* #화면 링크를 주소 이동으로 바꾼다 */
   document.addEventListener('click', function (event) {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     var anchor = event.target && event.target.closest ? event.target.closest('a[href]') : null;
@@ -95,6 +102,7 @@
     window.setTimeout(function () { window.kprcGo(route, false); }, 0);
   }, true);
 
+  /* 뒤로 가기 */
   window.addEventListener('popstate', function () {
     window.__KPRC_ROUTE = pathToRoute(location.pathname);
     if (typeof route === 'function') window.route();

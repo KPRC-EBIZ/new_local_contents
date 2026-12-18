@@ -1,3 +1,6 @@
+/* 지회 화면에서 아직 연결되지 않은 링크를 막는다.
+   클릭하면 'API 연동 전' 안내를 띄우고, 나라장터·공고 원문 링크는 그대로 연다. */
+
 (function () {
   var RULES = [
     {key: 'material-news', selector: '#u-news .api-news-card a, #sec-news a[href^="http"]', message: '현재 API 연동 전입니다.'},
@@ -9,6 +12,7 @@
     {key: 'gwangju-places', selector: '#sightgrid a, #sightgrid article, #local .sight, #local .place-card', message: '현재 API 연동 전입니다.'}
   ];
 
+  /* 지회가 넣은 문구가 있으면 그 문구를 쓴다 */
   function messageFor(key, fallback) {
     var feed = window.__KPRC_BRANCH;
     var custom = feed && feed.messages && feed.messages[key];
@@ -19,6 +23,7 @@
     return document.getElementById('kprc-api-modal');
   }
 
+  /* 안내 모달 */
   function showModal(message) {
     var box = modal();
     if (!box || box.classList.contains('is-open')) return;
@@ -37,6 +42,7 @@
     box.setAttribute('hidden', '');
   }
 
+  /* 미연동 요소에 표시를 붙인다 */
   function mark(root) {
     var scope = root || document;
     RULES.forEach(function (rule) {
@@ -48,6 +54,7 @@
     });
   }
 
+  /* 미연동 링크 클릭을 가로챈다 */
   document.addEventListener('click', function (event) {
     var close = event.target && event.target.closest ? event.target.closest('[data-api-close]') : null;
     if (close && modal() && modal().contains(close)) {

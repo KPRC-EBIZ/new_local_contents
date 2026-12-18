@@ -3,9 +3,11 @@ package kr.or.kprc.local.branch.web;
 import java.util.List;
 import org.springframework.stereotype.Component;
 
+/** 아직 URL이 연결되지 않은 지회 화면 링크와 안내 문구. */
 @Component
 public class PendingUrlCatalog {
 
+    /** 대기 중인 링크. */
     public List<PendingUrl> links() {
         return List.of(
                 new PendingUrl("busan-partner-url", "URL 연동 전", "#partners .pmore"),
@@ -14,6 +16,7 @@ public class PendingUrlCatalog {
         );
     }
 
+/** key는 식별자, message는 안내, selector는 대상 CSS. */
     public record PendingUrl(String key, String message, String selector) {
     }
 }

@@ -1,7 +1,11 @@
+/* 지회 화면에서 API·DB 가 아직 없을 때의 표시.
+   부산 입찰표와 대전·대구 회원 비율을 '연동 전' 상태로 둔다. */
+
 (function () {
   var feed = window.__KPRC_BRANCH;
   if (!feed) return;
 
+  /* 부산 입찰표 */
   var table = document.querySelector('#bids table.bidlist tbody');
   if (table && feed.busanBids && feed.busanBids.status !== 'OK' && Array.isArray(feed.busanBids.items)) {
     table.innerHTML = feed.busanBids.items.map(function (item) {
@@ -15,6 +19,7 @@
     }
   }
 
+  /* 대전 광고·구독 비율 */
   document.querySelectorAll('.kprc-mix-card').forEach(function (card) {
     var title = card.querySelector('h4');
     if (!title || !feed.stats) return;
@@ -32,6 +37,7 @@
     if (chart) chart.setAttribute('aria-label', 'DB 연동 전. ' + (chart.getAttribute('aria-label') || ''));
   });
 
+  /* 대구 광고·구독 차트 문구 */
   ['chart-ad', 'chart-sub'].forEach(function (id) {
     var note = document.querySelector('#' + id + ' .note');
     var key = id === 'chart-ad' ? 'daegu-ad' : 'daegu-member';

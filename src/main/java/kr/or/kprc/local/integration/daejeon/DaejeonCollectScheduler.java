@@ -8,6 +8,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
+/** 대전 수집을 기동 시와, 크론이 있으면 스케줄에 실행한다. */
 @Component
 @ConditionalOnProperty(prefix = "kprc.daejeon.collect", name = "enabled", havingValue = "true", matchIfMissing = true)
 public class DaejeonCollectScheduler implements ApplicationRunner {
@@ -17,12 +18,14 @@ public class DaejeonCollectScheduler implements ApplicationRunner {
     private final DaejeonCollectProperties properties;
     private final DaejeonCollectService collectService;
 
+    /** 수집 설정과 수집 서비스를 받는다. */
     public DaejeonCollectScheduler(DaejeonCollectProperties properties, DaejeonCollectService collectService) {
         this.properties = properties;
         this.collectService = collectService;
     }
 
     @Override
+    /** 기동 시 수집이 켜져 있으면 한 번 실행한다. */
     public void run(ApplicationArguments args) {
         if (!properties.isRunOnStartup()) {
             return;

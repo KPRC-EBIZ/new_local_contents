@@ -9,11 +9,13 @@ import java.time.format.DateTimeParseException;
 /** 뉴스 제목의 검색 강조 태그를 벗기고, 보관 21일이 지난 기사를 거른다. */
 public final class NaverNewsItems {
 
+    /** 이 일수보다 오래된 기사는 버린다. */
     static final int KEEP_DAYS = 21;
 
     private NaverNewsItems() {
     }
 
+    /** 제목의 HTML 강조 태그와 엔티티를 제거한다. */
     public static String plain(String raw) {
         if (raw == null || raw.isBlank()) {
             return "";
@@ -28,6 +30,7 @@ public final class NaverNewsItems {
                 .trim();
     }
 
+    /** 발행일이 보관 기간 안이면 true. 날짜가 없거나 파싱에 실패하면 통과. */
     public static boolean fresh(String pubDate, Instant now) {
         if (pubDate == null || pubDate.isBlank()) {
             return true;

@@ -13,6 +13,7 @@ import org.springframework.scheduling.support.CronTrigger;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
+/** 지회별 입찰 수집 크론을 등록하고, 설정된 지회는 기동 시 한 번 수집한다. */
 @Component
 public class BranchBidScheduler implements SchedulingConfigurer, ApplicationRunner {
 
@@ -22,12 +23,14 @@ public class BranchBidScheduler implements SchedulingConfigurer, ApplicationRunn
     private final BranchBidCollectProperties properties;
     private final BranchBidCollectService collectService;
 
+    /** 지회 수집 설정과 수집 서비스를 받는다. */
     public BranchBidScheduler(BranchBidCollectProperties properties, BranchBidCollectService collectService) {
         this.properties = properties;
         this.collectService = collectService;
     }
 
     @Override
+    /** 지회 cron이 있으면 KST 기준으로 수집 작업을 등록한다. */
     public void configureTasks(ScheduledTaskRegistrar registrar) {
         for (Map.Entry<String, BranchBidCollectProperties.Branch> e : properties.getBranches().entrySet()) {
             String id = e.getKey();
@@ -53,6 +56,7 @@ public class BranchBidScheduler implements SchedulingConfigurer, ApplicationRunn
     }
 
     @Override
+    /** run-on-startup이 켜진 지회만 기동 시 수집한다. */
     public void run(ApplicationArguments args) {
         for (String id : BranchBidCatalog.BRANCHES.keySet()) {
             BranchBidCollectProperties.Branch cfg = properties.getBranches()

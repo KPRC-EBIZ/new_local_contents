@@ -17,25 +17,30 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 import tools.jackson.databind.JsonNode;
 
+/** 네이버 뉴스 검색으로 부산권 지역뉴스를 모아 스냅샷에 저장한다. */
 @Service
 public class NaverNewsCollectService {
 
+    /** 부산 지역뉴스 스냅샷 경로. */
     public static final String PATH = "busan/news.json";
 
     private static final Logger log = LoggerFactory.getLogger(NaverNewsCollectService.class);
     private static final ZoneId KST = ZoneId.of("Asia/Seoul");
+    /** 스냅샷에 남기는 최대 기사 수. */
     private static final int SHOW = 9;
 
     private final NaverNewsProperties properties;
     private final NaverNewsClient client;
     private final SnapshotStore snapshots;
 
+    /** 설정·뉴스 클라이언트·저장소를 받는다. */
     public NaverNewsCollectService(NaverNewsProperties properties, NaverNewsClient client, SnapshotStore snapshots) {
         this.properties = properties;
         this.client = client;
         this.snapshots = snapshots;
     }
 
+    /** 검색어별 최근 기사를 모아 상위 9건을 저장한다. 결과가 없으면 직전 스냅샷을 유지. */
     public synchronized Map<String, Object> collect() {
         if (!properties.isEnabled()) {
             return Map.of("status", "DISABLED");

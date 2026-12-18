@@ -1,4 +1,4 @@
-/* 2026-11-16 수정: 전월 대비 화살표 옆에 상승세·하락세·보합세 표시 */
+/* 메인 자재 카드. 전월 대비 화살표 옆에 상승세·하락세·보합세를 붙인다. */
 (function(){
   const arrowOnly=mainSpark;
   mainSpark=function(v,c){const d=v.at(-1)-v.at(-2);const t=d>0?'상승세':d<0?'하락세':'보합세';const cls=d>0?'t-up':d<0?'t-down':'t-flat';return `<span class="trendcell ${cls}">${arrowOnly(v,c)}<em>${t}</em></span>`};

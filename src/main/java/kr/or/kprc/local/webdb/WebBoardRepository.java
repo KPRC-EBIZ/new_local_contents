@@ -11,11 +11,14 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
+/** WEB DB COMMON_POST에서 삭제되지 않은 글을 읽는다. web-db가 켜져 있을 때만 빈으로 등록된다. */
 @Repository
 @ConditionalOnProperty(prefix = "kprc.web-db", name = "enabled", havingValue = "true")
 public class WebBoardRepository {
 
+    /** 공지 게시판 ID. */
     static final String NOTICE_BOARD_ID = "BO015";
+    /** 카드뉴스 게시판 ID. */
     static final String CARD_BOARD_ID = "BO014";
 
     private static final String SELECT = """
@@ -28,14 +31,17 @@ public class WebBoardRepository {
 
     private final JdbcTemplate jdbc;
 
+    /** WEB DB용 JdbcTemplate을 받는다. */
     public WebBoardRepository(@Qualifier("webJdbcTemplate") JdbcTemplate webJdbcTemplate) {
         this.jdbc = webJdbcTemplate;
     }
 
+    /** 게시판의 미삭제 글을 최신순으로 조회한다. */
     public List<WebBoardPost> findVisible(String boardId) {
         return jdbc.query(SELECT, (rs, rowNum) -> map(rs), boardId);
     }
 
+    /** 한 행을 게시글 객체로 옮긴다. */
     private static WebBoardPost map(ResultSet rs) throws SQLException {
         return new WebBoardPost(
                 rs.getString("POST_ID"),
@@ -46,6 +52,7 @@ public class WebBoardRepository {
                 toDate(rs.getObject("CREATED_DT")));
     }
 
+    /** JDBC가 준 날짜 값을 LocalDate로 맞춘다. 모르면 null. */
     private static LocalDate toLocalDate(Object value) {
         if (value == null) {
             return null;
@@ -65,6 +72,7 @@ public class WebBoardRepository {
         return null;
     }
 
+    /** JDBC가 준 작성일을 java.util.Date로 맞춘다. 모르면 null. */
     private static java.util.Date toDate(Object value) {
         if (value == null) {
             return null;

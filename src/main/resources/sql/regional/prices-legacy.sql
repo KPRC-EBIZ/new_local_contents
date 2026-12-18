@@ -1,3 +1,9 @@
+-- 지역별 가격표: 구 시스템(KPAT_PRNSUMITEM) 구간 가격 조회
+-- RegionalPriceRepository.prices() 의 legacy 기간에 사용
+-- 신규 프레젠테이션 품목 ↔ 레거시 가격코드 매핑 후, 월별 가격을 붙인다
+-- ?1 = MAIN_ID, ?2 = TYPE_ID, ?3/?4 = PRN_YM 구간 (YYYYMM 문자열)
+
+-- 대분류·품종에 해당하는 품목·판매조건·지역 메타 (최신 스냅샷 1건만)
 WITH id AS (
     SELECT PROD_ID, SALE_COND_ID, ITEM_NAME, VENDOR_NAME, MODEL_NAME, SPEC, UNIT, PAGE_NO,
            REGION_ID, REGION_NAME, LEGACY_SALECLAS_CD,
@@ -9,6 +15,7 @@ WITH id AS (
     WHERE MAIN_ID = ?
       AND TYPE_ID = ?
 ),
+-- PROD_ID + SALE_COND_ID → 레거시 가격코드(LEGACY_PRICE_CD) 앞 12자리 = ITEM_KEY
 item_key AS (
     SELECT I.PROD_ID, MAX(SUBSTR(M.LEGACY_PRICE_CD, 1, 12)) AS ITEM_KEY
     FROM id I
@@ -19,12 +26,14 @@ item_key AS (
     WHERE I.RN = 1
     GROUP BY I.PROD_ID
 ),
+-- 최신 메타 + ITEM_KEY 결합
 target AS (
     SELECT I.*, K.ITEM_KEY
     FROM id I
     JOIN item_key K ON K.PROD_ID = I.PROD_ID
     WHERE I.RN = 1
 )
+-- ITEM_KEY(품목4+품목4+하위4) · 지역 · 판매등급으로 레거시 월별 단가 조인
 SELECT 'L' || P.PRN_YM AS SNAPSHOT_ID,
        TO_NUMBER(SUBSTR(P.PRN_YM, 1, 4)) AS SNAPSHOT_YEAR,
        TO_NUMBER(SUBSTR(P.PRN_YM, 5, 2)) AS SNAPSHOT_MONTH,

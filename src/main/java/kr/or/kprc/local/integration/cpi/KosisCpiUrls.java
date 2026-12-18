@@ -6,6 +6,7 @@ import org.springframework.web.util.UriComponentsBuilder;
 /** KOSIS 호출 주소. 인증키는 쿼리에만 붙이고, 로그용 문자열에서는 지운다. */
 public final class KosisCpiUrls {
 
+    /** 기본 소비자물가 표(DT_1J22003) 호출 주소. listUrl이 비면 이 값을 쓴다. */
     static final String DEFAULT_LIST = "https://kosis.kr/openapi/statisticsData.do"
             + "?method=getList&orgId=101&tblId=DT_1J22003&objL1=ALL"
             + "&itmId=ALL&prdSe=M&newEstPrdCnt=13&format=json&jsonVD=Y";
@@ -13,6 +14,7 @@ public final class KosisCpiUrls {
     private KosisCpiUrls() {
     }
 
+    /** 설정 주소에 인증키를 붙인다. KOSIS 호스트와 키 존재만 허용. */
     public static URI requestUri(String listUrl, String apiKey) {
         String raw = listUrl == null || listUrl.isBlank() ? DEFAULT_LIST : listUrl.trim();
         if (raw.contains("{") || raw.contains("}")) {
@@ -49,6 +51,7 @@ public final class KosisCpiUrls {
                 .toUri();
     }
 
+    /** 로그용 주소. apiKey 값은 가린다. */
     public static String redacted(URI uri) {
         String text = uri.toString();
         return text.replaceAll("(?i)(apiKey=)[^&]*", "$1***");

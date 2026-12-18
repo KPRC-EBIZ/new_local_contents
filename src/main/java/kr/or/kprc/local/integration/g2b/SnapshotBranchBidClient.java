@@ -51,31 +51,37 @@ public final class SnapshotBranchBidClient {
         return v.isMissingNode() || v.isNull() ? "" : v.asString();
     }
 
+    /** 부산 입찰 화면은 스냅샷(busan/bids.json)을 읽는다. */
     @Component
     @Primary
     public static class Busan implements BusanBidClient {
         private final SnapshotStore snapshots;
 
+        /** 부산 입찰 스냅샷을 읽을 저장소를 받는다. */
         public Busan(SnapshotStore snapshots) {
             this.snapshots = snapshots;
         }
 
         @Override
+        /** 부산 입찰 스냅샷을 공고 목록으로 반환한다. 파일이 없으면 미연결. */
         public ApiResult<List<BranchNoticeRow>> bids() {
             return read(snapshots, "busan");
         }
     }
 
+    /** 대구 입찰은 스냅샷 유무만 상태로 알려 준다. */
     @Component
     @Primary
     public static class Daegu implements DaeguBidClient {
         private final SnapshotStore snapshots;
 
+        /** 대구 입찰 스냅샷을 읽을 저장소를 받는다. */
         public Daegu(SnapshotStore snapshots) {
             this.snapshots = snapshots;
         }
 
         @Override
+        /** 스냅샷이 있으면 OK, 비었으면 EMPTY, 없으면 미연결. 본문은 비운다. */
         public ApiResult<Void> bids() {
             ApiResult<List<BranchNoticeRow>> r = read(snapshots, "daegu");
             return switch (r.status()) {

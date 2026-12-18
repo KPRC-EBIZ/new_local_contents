@@ -18,22 +18,26 @@ import org.springframework.web.client.RestClient;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
+/** 지회 수요기관 나라장터 입찰공고를 모아 스냅샷 블록으로 만든다. */
 @Component
 public class BranchG2bBidClient {
 
     private static final ZoneId KST = ZoneId.of("Asia/Seoul");
     private static final DateTimeFormatter ISO_MIN = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm");
+    /** 나라장터 공고 상세 URL. {no}·{ord}를 공고번호·차수로 바꾼다. */
     private static final String DETAIL =
             "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo={no}&bidPbancOrd={ord}";
 
     private final BranchBidCollectProperties properties;
     private final ObjectMapper mapper;
 
+    /** 수집 설정과 JSON 매퍼를 받는다. */
     public BranchG2bBidClient(BranchBidCollectProperties properties, ObjectMapper mapper) {
         this.properties = properties;
         this.mapper = mapper;
     }
 
+    /** 지회 범위의 입찰을 조회·정제해 저장용 맵으로 반환한다. */
     public Map<String, Object> fetchBidBlock(String branchId, String serviceKey) {
         Branch branch = BranchBidCatalog.BRANCHES.get(branchId);
         if (branch == null) {

@@ -15,9 +15,11 @@ import org.springframework.util.StringUtils;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
+/** KOSIS 품목성질별 소비자물가를 받아 화면용 스냅샷으로 저장한다. */
 @Service
 public class KosisCpiCollectService {
 
+    /** 부산 물가 스냅샷 경로. */
     public static final String PATH = "busan/cpi.json";
 
     private static final Logger log = LoggerFactory.getLogger(KosisCpiCollectService.class);
@@ -28,6 +30,7 @@ public class KosisCpiCollectService {
     private final SnapshotStore snapshots;
     private final ObjectMapper mapper;
 
+    /** 설정·KOSIS 클라이언트·스냅샷 저장소를 받는다. */
     public KosisCpiCollectService(KosisCpiProperties properties, KosisCpiClient client,
             SnapshotStore snapshots, ObjectMapper mapper) {
         this.properties = properties;
@@ -36,6 +39,7 @@ public class KosisCpiCollectService {
         this.mapper = mapper;
     }
 
+    /** 총지수만 골라 화면 뷰를 저장한다. 오류·빈 응답이면 직전 스냅샷을 유지. */
     public synchronized Map<String, Object> collect() {
         if (!properties.isEnabled()) {
             return Map.of("status", "DISABLED");

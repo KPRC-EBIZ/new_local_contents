@@ -19,8 +19,11 @@ public class BranchBidCollectProperties {
 
     /** 공통 인증키. 지회 service-key가 비면 이 값(또는 DATA_GO_KR_KEY) 사용. */
     private String sharedServiceKey = "";
+    /** HTTP 읽기 제한 시간. */
     private Duration timeout = Duration.ofSeconds(30);
+    /** 나라장터 API 공통 호출 설정. */
     private G2b g2b = new G2b();
+    /** 지회 id → 사용·주기·인증키. */
     private Map<String, Branch> branches = defaultBranches();
 
     private static Map<String, Branch> defaultBranches() {
@@ -63,14 +66,20 @@ public class BranchBidCollectProperties {
         this.branches = branches;
     }
 
+    /** 나라장터 입찰공고 서비스 호출 설정. */
     public static class G2b {
+        /** BidPublicInfoService02 기본 주소. */
         private String baseUrl = "https://apis.data.go.kr/1230000/ad/BidPublicInfoService02";
+        /** 물품·공사·용역 오퍼레이션. */
         private List<String> operations = new ArrayList<>(List.of(
                 "getBidPblancListInfoThng02",
                 "getBidPblancListInfoCnstwk02",
                 "getBidPblancListInfoServc02"));
+        /** 조회 일수. API 1회 상한은 7일. */
         private int days = 7;
+        /** 페이지당 행 수. */
         private int rows = 200;
+        /** 오퍼레이션당 최대 페이지. */
         private int maxPages = 40;
 
         public String getBaseUrl() {
@@ -114,10 +123,13 @@ public class BranchBidCollectProperties {
         }
     }
 
+    /** 한 지회의 수집 스위치·주기·키. */
     public static class Branch {
+        /** false면 해당 지회 수집·스케줄을 건너뛴다. */
         private boolean enabled = true;
         /** 비어 있거나 "-" 이면 스케줄 등록 안 함. */
         private String cron = "-";
+        /** 지회 전용 인증키. 비면 공통 키를 쓴다. */
         private String serviceKey = "";
         /** true면 앱 기동 시 해당 지회만 입찰 수집. */
         private boolean runOnStartup = false;

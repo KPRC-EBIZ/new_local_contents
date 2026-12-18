@@ -5,11 +5,14 @@ import kr.or.kprc.local.branch.dto.BranchStatPoint;
 import kr.or.kprc.local.branch.dto.BranchStatSeries;
 import org.springframework.stereotype.Component;
 
+/** 통계 API 연동 전, 항목명만 있고 값은 0인 계열을 준다. */
 @Component
 public class PendingBranchStatProvider implements BranchStatProvider {
 
+    /** 미연동 상태 코드. */
     private static final String PENDING = "NOT_CONNECTED";
 
+    /** 대전·대구·광주 광고·회원 비율의 빈 통계. */
     @Override
     public List<BranchStatSeries> series() {
         return List.of(
@@ -22,6 +25,7 @@ public class PendingBranchStatProvider implements BranchStatProvider {
         );
     }
 
+    /** 라벨만 채우고 값은 0, 상태는 미연동인 계열을 만든다. */
     private static BranchStatSeries series(String branchId, String key, String... labels) {
         return new BranchStatSeries(branchId, key, PENDING, java.util.Arrays.stream(labels)
                 .map(label -> new BranchStatPoint(label, 0))

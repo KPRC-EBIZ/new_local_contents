@@ -8,9 +8,11 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.jdbc.core.JdbcTemplate;
 
+/** WEB DB(Oracle) 데이터소스와 JdbcTemplate. kprc.web-db.enabled=true일 때만 만든다. */
 @Configuration
 public class WebDbConfig {
 
+    /** Oracle 데이터소스. url·username이 없으면 기동을 멈춘다. */
     @Bean(name = "webDataSource")
     @ConditionalOnProperty(prefix = "kprc.web-db", name = "enabled", havingValue = "true")
     DataSource webDataSource(WebDbProperties properties) {
@@ -25,6 +27,7 @@ public class WebDbConfig {
                 .build();
     }
 
+    /** WEB DB 조회에 쓰는 JdbcTemplate. */
     @Bean(name = "webJdbcTemplate")
     @ConditionalOnProperty(prefix = "kprc.web-db", name = "enabled", havingValue = "true")
     JdbcTemplate webJdbcTemplate(@Qualifier("webDataSource") DataSource webDataSource) {

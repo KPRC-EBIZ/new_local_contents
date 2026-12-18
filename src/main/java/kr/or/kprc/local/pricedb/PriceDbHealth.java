@@ -9,6 +9,7 @@ import org.springframework.context.event.EventListener;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 
+/** 기동 시 PRICE DB에 SELECT 1 FROM DUAL로 읽기 연결만 확인한다. */
 @Component
 @ConditionalOnProperty(prefix = "kprc.price-db", name = "enabled", havingValue = "true")
 public class PriceDbHealth {
@@ -21,6 +22,7 @@ public class PriceDbHealth {
         this.jdbc = priceJdbcTemplate;
     }
 
+    /** 성공·실패 모두 로그만 남기고 기동은 막지 않는다. */
     @EventListener(ApplicationReadyEvent.class)
     public void verifyReadOnly() {
         try {

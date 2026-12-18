@@ -12,6 +12,7 @@ import org.springframework.stereotype.Component;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
+/** 수집 JSON을 디스크에 두고, 수정 시각으로 읽기 캐시한다. */
 @Component
 public class SnapshotStore {
 
@@ -21,15 +22,18 @@ public class SnapshotStore {
     private final ObjectMapper mapper;
     private final ConcurrentHashMap<String, Cached> cache = new ConcurrentHashMap<>();
 
+    /** 설정 디렉터리를 절대 경로로 잡아 루트로 쓴다. */
     public SnapshotStore(SnapshotProperties properties, ObjectMapper mapper) {
         this.root = Path.of(properties.getDir()).toAbsolutePath().normalize();
         this.mapper = mapper;
     }
 
+    /** 스냅샷 루트 디렉터리. */
     public Path root() {
         return root;
     }
 
+    /** JSON을 읽는다. 없거나 경로가 루트 밖이면 empty. 수정 시각이 같으면 캐시. */
     public Optional<JsonNode> read(String relativePath) {
         Path file = root.resolve(relativePath).normalize();
         if (!file.startsWith(root) || !Files.isRegularFile(file)) {
@@ -50,6 +54,7 @@ public class SnapshotStore {
         }
     }
 
+    /** JSON을 임시 파일에 쓴 뒤 원자적으로 교체한다. */
     public void write(String relativePath, Object value) throws IOException {
         Path file = root.resolve(relativePath).normalize();
         if (!file.startsWith(root)) {
@@ -62,6 +67,7 @@ public class SnapshotStore {
         cache.remove(relativePath);
     }
 
+    /** 파일 원문. 파싱하지 않는다. */
     public Optional<String> readRaw(String relativePath) {
         Path file = root.resolve(relativePath).normalize();
         if (!file.startsWith(root) || !Files.isRegularFile(file)) {
@@ -75,6 +81,7 @@ public class SnapshotStore {
         }
     }
 
+    /** 파일 수정 시각(epoch ms). 없으면 empty. */
     public Optional<Long> lastModified(String relativePath) {
         Path file = root.resolve(relativePath).normalize();
         if (!file.startsWith(root) || !Files.isRegularFile(file)) {
@@ -87,6 +94,7 @@ public class SnapshotStore {
         }
     }
 
+    /** 수정 시각과 파싱된 JSON. */
     private record Cached(long mtime, JsonNode node) {
     }
 }

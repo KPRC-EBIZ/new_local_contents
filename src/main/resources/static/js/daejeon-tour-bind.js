@@ -9,6 +9,7 @@
     return window.__KPRC_DAEJEON_TOUR__ || null;
   }
 
+  /* 관광지 한 곳을 지역정보 레코드로 */
   function placeRecord(x) {
     return {
       id: x.id,
@@ -28,6 +29,7 @@
     };
   }
 
+  /* 축제 한 건을 지역정보 레코드로 */
   function festRecord(x) {
     var start = x.startDate || '';
     var end = x.endDate || start;
@@ -63,6 +65,7 @@
     };
   }
 
+  /* 기존 관광·문화 목업을 빼고 수집 결과를 넣는다 */
   function mergeIntoArray(list) {
     var T = tourSnap();
     if (!T || !list || !list.splice) return false;

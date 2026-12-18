@@ -1,3 +1,7 @@
+-- 지역별 가격표: 선택한 대분류(MAIN_ID) 아래 품종(TYPE) 목록
+-- RegionalPriceRepository.types(mainId) 에서 사용
+-- ? = MAIN_ID
+-- 2026.11 이후 스냅샷만 대상
 SELECT TYPE_ID, MAX(TYPE_NAME) AS TYPE_NAME
 FROM CLOSING_PRICE_PRESENTATION
 WHERE MAIN_ID = ?

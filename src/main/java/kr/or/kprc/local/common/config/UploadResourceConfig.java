@@ -14,9 +14,11 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 import org.springframework.web.servlet.resource.PathResourceResolver;
 import org.springframework.web.servlet.resource.ResourceResolverChain;
 
+/** 업로드 디렉터리의 이미지만 /assets/images/upload 경로로 연다. */
 @Configuration
 public class UploadResourceConfig implements WebMvcConfigurer {
 
+    /** 내려줄 수 있는 확장자 */
     private static final Set<String> IMAGE_EXTENSIONS = Set.of("jpg", "jpeg", "png", "gif", "webp");
 
     private final String uploadDir;
@@ -25,6 +27,7 @@ public class UploadResourceConfig implements WebMvcConfigurer {
         this.uploadDir = uploadDir;
     }
 
+    /** file.upload-dir 을 업로드 URL에 연결하고, 이미지 검사기를 붙인다. */
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
         Path root = Paths.get(uploadDir).toAbsolutePath().normalize();
@@ -59,6 +62,7 @@ public class UploadResourceConfig implements WebMvcConfigurer {
         return IMAGE_EXTENSIONS.contains(ext);
     }
 
+    /** %, \, 널, .. 가 있으면 업로드 폴더 밖으로 새어 나갈 수 있다. */
     private static boolean unsafe(String value) {
         String lower = value.toLowerCase(Locale.ROOT);
         return lower.indexOf('%') >= 0
@@ -67,6 +71,7 @@ public class UploadResourceConfig implements WebMvcConfigurer {
                 || lower.contains("..");
     }
 
+    /** 경로 조각이 . 또는 공백으로 끝나면 true */
     private static boolean badSegment(String value) {
         for (String segment : value.replace('\\', '/').split("/")) {
             if (segment.isEmpty()) {
@@ -80,8 +85,10 @@ public class UploadResourceConfig implements WebMvcConfigurer {
         return false;
     }
 
+    /** 허용된 이미지 경로만 파일을 연다. */
     private static final class UploadImageResolver extends PathResourceResolver {
 
+        /** 검사에 실패하면 null이라 404가 된다. */
         @Override
         protected Resource resolveResourceInternal(HttpServletRequest request, String requestPath,
                 List<? extends Resource> locations, ResourceResolverChain chain) {

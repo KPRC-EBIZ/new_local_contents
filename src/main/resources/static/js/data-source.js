@@ -1,3 +1,6 @@
+/* 화면이 읽는 __KPRC_FEED 기본값.
+   서버가 안 넣은 목록은 빈 배열로 두고, DB 가 꺼져 있으면 연동 전 문구를 만든다. */
+
 (function () {
   var incoming = window.__KPRC_FEED || {};
   function list(name) {
@@ -30,6 +33,7 @@
     materialNews: obj('materialNews'),
     materialPhotos: obj('materialPhotos')
   };
+  /* DB 상태 문구 */
   window.kprcDbMessage = function () {
     return window.__KPRC_FEED.dbMessage;
   };
@@ -37,6 +41,7 @@
     return '<p class="kprc-db-pending" role="status">' + window.kprcDbMessage() + '</p>';
   };
   window.kprcAreaStatus = window.kprcAreaStatus || {};
+  /* 가격 DB 가 꺼져 있으면 참 */
   window.kprcPricePending = function () {
     return window.__KPRC_FEED.dbStatus !== 'OK';
   };
@@ -45,6 +50,7 @@
     if (area !== 'prices' || status === 'OK') return '';
     return '<p class="kprc-db-pending" role="status">' + window.kprcDbMessage() + '</p>';
   };
+  /* 구역 API 가 꺼져 있으면 연동 전 문구 */
   window.kprcApiPending = function (area) {
     return window.kprcAreaStatus[area] === 'OK' ? '' : '<p class="kprc-db-pending" role="status">API 연동 전</p>';
   };

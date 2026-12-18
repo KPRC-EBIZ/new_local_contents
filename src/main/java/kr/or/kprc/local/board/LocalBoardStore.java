@@ -12,50 +12,62 @@ import kr.or.kprc.local.notice.dto.NoticeItem;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
+/** 수신한 공지·카드를 메모리에 두고 JSON 파일로 남긴다. */
 @Component
 public class LocalBoardStore {
 
     private final ObjectMapper mapper;
+    /** 저장 파일. 기본 경로는 data/local-board.json. */
     private final Path file;
     private List<NoticeItem> notices;
     private List<LocalCard> cards;
+    /** 공지를 한 번이라도 받았는지. 아니면 빈 목록을 돌려준다. */
     private boolean noticesReceived;
+    /** 카드를 한 번이라도 받았는지. 아니면 빈 목록을 돌려준다. */
     private boolean cardsReceived;
 
+    /** 저장 파일을 읽어 올린다. 없거나 깨지면 미수신 상태로 둔다. */
     public LocalBoardStore(ObjectMapper mapper, @Value("${kprc.local-board.file:data/local-board.json}") String file) {
         this.mapper = mapper;
         this.file = Path.of(file);
         load();
     }
 
+    /** 공지 수신 여부. */
     public synchronized boolean noticesReceived() {
         return noticesReceived;
     }
 
+    /** 수신된 공지. 받기 전이면 빈 목록. */
     public synchronized List<NoticeItem> notices() {
         return noticesReceived ? notices : List.of();
     }
 
+    /** 카드 수신 여부. */
     public synchronized boolean cardsReceived() {
         return cardsReceived;
     }
 
+    /** 수신된 카드. 받기 전이면 빈 목록. */
     public synchronized List<LocalCard> cards() {
         return cardsReceived ? cards : List.of();
     }
 
+    /** 공지 전체를 교체하고 파일에 저장한다. */
     public synchronized void replaceNotices(List<NoticeItem> items) {
         notices = List.copyOf(items);
         noticesReceived = true;
         save();
     }
 
+    /** 카드 전체를 교체하고 파일에 저장한다. */
     public synchronized void replaceCards(List<LocalCard> items) {
         cards = List.copyOf(items);
         cardsReceived = true;
         save();
     }
 
+    /** 저장 파일을 읽는다. 없거나 깨지면 미수신·빈 목록으로 둔다. */
     private void load() {
         notices = List.of();
         cards = List.of();
@@ -80,6 +92,7 @@ public class LocalBoardStore {
         }
     }
 
+    /** 임시 파일에 쓴 뒤 원본을 교체한다. 원자적 이동이 안 되면 일반 이동으로 재시도한다. */
     private void save() {
         ObjectNode root = mapper.createObjectNode();
         root.put("noticesReceived", noticesReceived);

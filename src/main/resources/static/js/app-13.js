@@ -6,12 +6,14 @@ const BID_KINDS=[['all','전체 분야'],['공사','공사'],['물품','물품']
 /* 메인 입찰은 app-17이 지회 #kprc-bids를 합쳐 표시. 예시 샘플은 비움. */
 const BID_SAMPLE=[];
 const NB={br:'all',area:'all',kind:'all',q:'',hide:true,sort:'deadline'};
+/* 마감까지 남은 날, 목록 필터, D-day */
 function bidDays(iso){const t=new Date();t.setHours(0,0,0,0);return Math.round((new Date(iso+'T00:00:00')-t)/864e5);}
 function bidList(){const q=NB.q.trim();
   let L=BID_SAMPLE.filter(b=>(NB.br==='all'||b.br===NB.br)&&(NB.area==='all'||b.area===NB.area)&&(NB.kind==='all'||b.kind===NB.kind)&&(!NB.hide||bidDays(b.deadline)>=0)&&(!q||(b.title+b.agency).includes(q)));
   return L.sort((a,c)=>NB.sort==='recent'?c.posted.localeCompare(a.posted):a.deadline.localeCompare(c.deadline));}
 function bidDday(iso){const d=bidDays(iso);return d<0?'<span class="bdd off">마감</span>':d===0?'<span class="bdd hot">오늘 마감</span>':`<span class="bdd${d<=3?' hot':''}">D-${d}</span>`;}
 function bidKindTag(k){return `<span class="bkind k-${k||'기타'}">${esc(k||'기타')}</span>`;}
+/* PC 입찰 시안. 같은 함수는 app-17 이 이어서 다시 정의한다 */
 renderBids=function(){
   const sum=BRANCH_ORDER.map(b=>{const n=BID_SAMPLE.filter(x=>x.br===b&&bidDays(x.deadline)>=0).length;const soon=BID_SAMPLE.filter(x=>x.br===b&&bidDays(x.deadline)>=0&&bidDays(x.deadline)<=3).length;
     return `<button type="button" class="bsum-card" data-br="${b}" style="--bc:${BR[b].color}" aria-pressed="${NB.br===b}"><i></i><b>${BR[b].name}</b><small>${BR[b].areas.join(' · ')}</small><span class="bsum-n"><strong class="num">${n}</strong>건 진행</span>${soon?`<span class="bsum-soon">마감 임박 ${soon}건</span>`:''}</button>`;}).join('');
@@ -50,7 +52,7 @@ bindBids=function(){
   $('#nb-q').oninput=e=>{NB.q=e.target.value;draw();};
   NB.br=BF.br||'all';NB.area='all';$$('#nb-br button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.v===NB.br)));area();draw();
 };
-/* 모바일 화면 */
+/* 모바일 입찰 시안 */
 function m_renderBids(){
   return `<div class="m-pagehead"><p class="m-crumb">정보서비스</p><h1>입찰정보</h1><p class="m-desc">4개 지회 관할 지역 공고를 지역·분야별로 봅니다.</p></div>
   <section class="m-sec"><div class="m-chips" role="group" aria-label="지회" id="mb-br">${[['all','전체'],...m_ORDER.map(b=>[b,m_D.BR[b].short])].map(([k,l])=>`<button type="button" data-v="${k}" aria-pressed="${NB.br===k}">${l}</button>`).join('')}</div>

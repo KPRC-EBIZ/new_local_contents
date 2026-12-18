@@ -12,6 +12,7 @@ import org.springframework.scheduling.support.CronTrigger;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
+/** 네이버 뉴스 수집을 크론과 기동 시점에 실행한다. */
 @Component
 public class NaverNewsScheduler implements SchedulingConfigurer, ApplicationRunner {
 
@@ -21,12 +22,14 @@ public class NaverNewsScheduler implements SchedulingConfigurer, ApplicationRunn
     private final NaverNewsProperties properties;
     private final NaverNewsCollectService collectService;
 
+    /** 수집 설정과 수집 서비스를 받는다. */
     public NaverNewsScheduler(NaverNewsProperties properties, NaverNewsCollectService collectService) {
         this.properties = properties;
         this.collectService = collectService;
     }
 
     @Override
+    /** 설정된 크론(KST)으로 수집을 등록한다. 비활성·미지정이면 등록하지 않는다. */
     public void configureTasks(ScheduledTaskRegistrar registrar) {
         if (!properties.isEnabled()) {
             return;
@@ -41,6 +44,7 @@ public class NaverNewsScheduler implements SchedulingConfigurer, ApplicationRunn
     }
 
     @Override
+    /** 기동 시 수집이 켜져 있으면 한 번 실행한다. */
     public void run(ApplicationArguments args) {
         if (!properties.isEnabled() || !properties.isRunOnStartup()) {
             return;

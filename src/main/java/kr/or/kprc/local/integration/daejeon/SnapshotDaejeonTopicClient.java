@@ -11,17 +11,20 @@ import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.JsonNode;
 
+/** 대전 관광 스냅샷(daejeon/tour.json)을 주제 API 결과로 읽는다. */
 @Component
 @Primary
 public class SnapshotDaejeonTopicClient implements DaejeonTopicClient {
 
     private final SnapshotStore snapshots;
 
+    /** 관광 스냅샷을 읽을 저장소를 받는다. */
     public SnapshotDaejeonTopicClient(SnapshotStore snapshots) {
         this.snapshots = snapshots;
     }
 
     @Override
+    /** 스냅샷의 장소·축제를 반환한다. 파일이 없으면 미연결. */
     public ApiResult<Map<String, Object>> topics() {
         return snapshots.read(DaejeonCollectService.TOUR_PATH)
                 .map(this::toResult)

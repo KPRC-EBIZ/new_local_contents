@@ -7,6 +7,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
+/** KOSIS 소비자물가 OpenAPI를 호출한다. */
 @Component
 public class KosisCpiClient {
 
@@ -15,11 +16,13 @@ public class KosisCpiClient {
     private final KosisCpiProperties properties;
     private final RestClient client;
 
+    /** 설정 타임아웃으로 HTTP 클라이언트를 만든다. */
     public KosisCpiClient(KosisCpiProperties properties) {
         this.properties = properties;
         this.client = PublicDataHttp.client(properties.getTimeout());
     }
 
+    /** 화면용 주소로 조회하고 응답 본문을 반환한다. 빈 응답은 예외. */
     public String fetch() {
         URI uri = KosisCpiUrls.screenUri(properties.getListUrl(), properties.getApiKey());
         log.info("KOSIS 소비자물가 조회: {}", KosisCpiUrls.redacted(uri));

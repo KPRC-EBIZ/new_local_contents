@@ -1,4 +1,4 @@
-/* 2026-11-17 수정: 기존 주요자재 6개 분류·36개 품목을 현재 시각화 디자인 안에 유지 */
+/* 홈 주요자재. 기존 분류·품목 목록을 지금 디자인 안의 표로 유지한다. */
 (function(){
   let homeCatalogCategory='공통자재';
   const catalogCategories=[...new Set(CATALOG.map(row=>row[0]))];
@@ -27,6 +27,7 @@
   `;
   document.head.appendChild(catalogStyle);
 
+  /* 분류 탭과 품목 표 */
   function legacyCatalogPanel(){
     const rows=CATALOG.filter(row=>row[0]===homeCatalogCategory);
     return `<section class="legacy-catalog" aria-label="기존 주요자재 품목">

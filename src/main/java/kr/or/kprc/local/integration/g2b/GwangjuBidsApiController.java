@@ -13,11 +13,13 @@ public class GwangjuBidsApiController {
 
     private final SnapshotStore snapshots;
 
+    /** 광주 입찰 스냅샷을 읽을 저장소를 받는다. */
     public GwangjuBidsApiController(SnapshotStore snapshots) {
         this.snapshots = snapshots;
     }
 
     @GetMapping(value = "/api/bids", produces = MediaType.APPLICATION_JSON_VALUE)
+    /** 광주 입찰 스냅샷 JSON. 없으면 빈 items. */
     public ResponseEntity<String> bids() {
         Optional<String> snap = snapshots.readRaw(BranchBidCollectService.bidsPath("gwangju"));
         if (snap.isEmpty()) {

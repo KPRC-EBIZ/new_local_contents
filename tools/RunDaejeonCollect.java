@@ -5,13 +5,13 @@ import java.util.Map;
 import java.util.Properties;
 
 /**
- * Standalone collect using compiled classes + local properties (no Spring Boot restart).
- * Usage from repo root after mvn compile:
- *   java -cp "target/classes;...deps" tools.RunDaejeonCollect
+ * 대전 수집을 스프링 없이 돌리려던 자리.
+ * 이 파일은 수집을 실행하지 않고 안내만 출력한다.
+ * 실제 수집은 켜 둔 앱의 POST /internal/daejeon/collect 를 쓴다.
  */
 public class RunDaejeonCollect {
     public static void main(String[] args) throws Exception {
-        // Prefer invoking via Spring Boot app endpoint; this file is a placeholder note.
-        System.out.println("Use: curl -X POST http://localhost:8080/internal/daejeon/collect");
+        // 아래 주소로 수동 수집을 호출한다.
+        System.out.println("Use: curl -X POST -H \"X-KPRC-Internal-Token: $KPRC_INTERNAL_TOKEN\" http://localhost:8080/internal/daejeon/collect");
     }
 }

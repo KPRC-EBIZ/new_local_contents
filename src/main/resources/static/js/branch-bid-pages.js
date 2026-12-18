@@ -1,4 +1,8 @@
+/* 입찰·뉴스 목록이 같이 쓰는 페이지 이동.
+   kprcBidPages, kprcBidPager, kprcBidTurn 을 전역에 둔다. */
+
 (function(){
+  /* 현재 페이지의 시작·끝 */
   window.kprcBidPages=function(total,page,size){
     size=size||10;
     var pages=Math.max(1,Math.ceil(total/size)||1);
@@ -6,12 +10,14 @@
     var g=Math.floor(page/5)*5;
     return {pages:pages,page:page,start:page*size,end:Math.min(page*size+size,total),groupStart:g,groupEnd:Math.min(g+4,pages-1)};
   };
+  /* 페이지 버튼 HTML */
   window.kprcBidPager=function(w){
     function b(a,l,d,c){return '<button type="button" class="lp-page" data-kprc-page="'+a+'"'+(d?' disabled':'')+(c?' aria-current="page"':'')+'>'+l+'</button>';}
     var n='',i;
     for(i=w.groupStart;i<=w.groupEnd;i++)n+=b(i,i+1,false,i===w.page);
     return '<nav class="lp-pager" aria-label="페이지">'+b('group-prev','«',w.groupStart===0)+b('prev','‹',w.page===0)+n+b('next','›',w.page>=w.pages-1)+b('group-next','»',w.groupEnd>=w.pages-1)+'</nav>';
   };
+  /* 이전·다음·번호 클릭 후 페이지 */
   window.kprcBidTurn=function(a,w){
     if(a==='prev')return w.page-1;
     if(a==='next')return w.page+1;

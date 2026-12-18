@@ -32,6 +32,7 @@ function m_renderPricesU(){
       :`<div class="m-seg" role="tablist" aria-label="분석 항목">${[['market','시황'],['ai','AI 분석'],['news','관련 뉴스']].map(([k,l])=>`<button type="button" role="tab" aria-selected="${k===m_aTab}" data-tab="${k}">${l}</button>`).join('')}</div><div class="m-card" style="margin-top:10px" id="m-apanel" role="tabpanel"></div>`}
   </section>`;
 }
+/* 분류·지역·품목 선택 */
 function m_bindPricesU(){
   const i=PC.row,r=CATALOG[i],it={id:r[5]||('u'+i),name:r[1],unit:r[3],values:uVals(i)};
   const re=(jump)=>{m_$('#m-main').innerHTML=m_renderPricesU();m_bindPricesU();if(jump){const d=m_$('#m-udetail');window.scrollTo(0,d.getBoundingClientRect().top+scrollY-70);}};

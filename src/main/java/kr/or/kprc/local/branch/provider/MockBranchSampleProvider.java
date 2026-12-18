@@ -4,9 +4,11 @@ import java.util.List;
 import kr.or.kprc.local.branch.dto.BranchSampleArea;
 import org.springframework.stereotype.Component;
 
+/** 연동 전 지회 화면에 보여줄 고정 샘플 영역. */
 @Component
 public class MockBranchSampleProvider implements BranchSampleProvider {
 
+    /** 부산·대전·대구·광주 샘플 문구. */
     private static final List<BranchSampleArea> AREAS = List.of(
             new BranchSampleArea("busan", "market", "지금 주목할 지역 시황"),
             new BranchSampleArea("daejeon", "member", "구독·품목등재 자료 이미지"),
@@ -25,6 +27,7 @@ public class MockBranchSampleProvider implements BranchSampleProvider {
             new BranchSampleArea("gwangju", "news", "전시회 기록")
     );
 
+    /** 고정 샘플 목록. */
     @Override
     public List<BranchSampleArea> areas() {
         return AREAS;

@@ -9,12 +9,15 @@ public final class BranchBidCatalog {
     private BranchBidCatalog() {
     }
 
+    /** 수요기관 하나. code는 나라장터 기관코드, subs는 시군구. */
     public record Target(String key, String region, String top, String code, List<String> subs) {
     }
 
+    /** 지회와 그 수요기관 목록. scope는 화면 안내 문구. */
     public record Branch(String id, String name, String scope, List<Target> targets) {
     }
 
+    /** 지회 id → 수요기관 정의. */
     public static final Map<String, Branch> BRANCHES = Map.of(
             "daejeon", new Branch("daejeon", "대전충청지회",
                     "대전·세종·충남·충북 지자체(시·도·시군구)가 수요기관인 입찰공고",
@@ -94,6 +97,7 @@ public final class BranchBidCatalog {
         return null;
     }
 
+    /** 매칭 결과. district는 시군구만, 본청이면 빈 문자열. */
     public record Match(String key, String region, String top, String district) {
     }
 }

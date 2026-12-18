@@ -4,6 +4,7 @@
    - 운영 시: 지회와 메인이 같은 협회 서버 응답(/api/bids)을 함께 사용
    ========================================================= */
 NB.src='all';NB.hide=false;NB.page=0;
+/* 10건 단위 페이지 계산·버튼 */
 function bidWindow(total){
   const pages=Math.max(1,Math.ceil(total/10)||1);
   let page=NB.page|0;
@@ -25,6 +26,7 @@ function bidTurn(action,w){
   else if(action==='group-next')NB.page=w.groupEnd+1;
   else NB.page=Number(action);
 }
+/* 4개 지회 스냅샷을 한곳에 모은다 */
 function bidLoadAll(){
   if(window.__KPRC_BIDS)return window.__KPRC_BIDS;
   return window.__KPRC_BIDS={items:[],meta:Object.fromEntries(BRANCH_ORDER.map(b=>[b,{ok:false}])),loading:true};
@@ -58,6 +60,7 @@ function bidRefreshFromBranches(done){
       });
   });
 }
+/* 마감 여부, D-day, 공고 버튼 */
 function bidClosed(x){return x.status==='지난 공고'||x.status==='마감'||(x.deadline&&bidDays(x.deadline)<0);}
 bidList=function(){const {items}=bidLoadAll(),q=NB.q.trim();
   const L=items.filter(b=>(NB.br==='all'||b.br===NB.br)&&(NB.area==='all'||b.area===NB.area)&&(NB.kind==='all'||b.kind===NB.kind)&&(NB.src==='all'||b.srcType===NB.src)&&(!NB.hide||!bidClosed(b))&&(!q||(b.title+b.agency+(b.no||'')).includes(q)));
@@ -65,6 +68,7 @@ bidList=function(){const {items}=bidLoadAll(),q=NB.q.trim();
   return L.sort((a,c)=>NB.sort==='recent'?(c.posted||'').localeCompare(a.posted||''):(!bidClosed(a)&&bidClosed(c)?-1:bidClosed(a)&&!bidClosed(c)?1:key(c).localeCompare(key(a))));};
 function bidDeadlineHTML(x){if(!x.deadline)return '<span class="bdd off">공고문 참조</span>';const d=bidDays(x.deadline);return (d<0?'<span class="bdd off">마감</span>':d===0?'<span class="bdd hot">오늘 마감</span>':`<span class="bdd${d<=3?' hot':''}">D-${d}</span>`)+' '+x.deadline.slice(5).replace('-','.');}
 function bidDocBtn(x){return `<a class="bdoc${x.urlType==='게시판'?' board':''}" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer" title="${x.urlType==='게시판'?'시·도 고시공고 게시판에서 확인':'나라장터 공고 상세 페이지로 이동'}">${x.urlType==='게시판'?'게시판':'공고 보기'} ↗<span class="sr"> (새 창)</span></a>`;}
+/* PC 입찰 화면. 지회 스냅샷을 합쳐 보여 준다 */
 renderBids=function(){
   const {items,meta}=bidLoadAll();
   const sum=BRANCH_ORDER.map(b=>{const ok=meta[b]&&meta[b].ok;const n=items.filter(x=>x.br===b).length;
@@ -127,7 +131,7 @@ bindBids=function(){
   NB.br=BF.br||'all';NB.area='all';$$('#nb-br button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.v===NB.br)));area();draw();
   window.__KPRC_BIDS=null;bidRefreshFromBranches(()=>{area();draw();});
 };
-/* 모바일 */
+/* 모바일 입찰 화면 */
 function m_renderBids(){
   return `<div class="m-pagehead"><p class="m-crumb">정보서비스</p><h1>입찰정보</h1><p class="m-desc">4개 지회 홈페이지의 입찰정보를 모아 봅니다.</p></div>
   <section class="m-sec"><p class="m-note m-bidnote">지회 연동 · 공고를 누르면 나라장터(또는 시·도) 공고 페이지로 이동합니다. 4개 지회 스냅샷과 동기화됩니다.</p>

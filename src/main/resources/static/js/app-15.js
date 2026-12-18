@@ -11,9 +11,11 @@ const U_SERIES=(()=>{const out={};
     const steps=Array.from({length:11},()=>{const x=R();return x<.3?0:(R()-.45)*.035;});
     out[i]=fac.map((f,j)=>{let v=base*f;const arr=[v];for(let k=10;k>=0;k--){v=v/(1+steps[k]+(j?(R()-.5)*.006:0));arr.unshift(v);}return arr.map((x,k)=>k===11&&j===0?base:rnd(x,base));});});
   return out;})();
+/* 품목의 지역별 12개월 값. 추이 품목은 제공값, 나머지는 예시 */
 function uVals(i){const r=CATALOG[i];if(r[5]){const s=SAMPLE.find(x=>x.id===r[5]);return s?s.values:null;}return U_SERIES[i];}
 function uPrice(i,reg){const v=uVals(i);return v?v[reg].at(-1):CATALOG[i][4];}
 function uDiffMini(i,reg){if(window.kprcPricePending&&kprcPricePending())return'';const v=uVals(i);if(!v)return'';const a=v[reg].at(-1),b=v[reg].at(-2),d=a-b;return d===0?'<span class="flat u-dm">— 보합</span>':`<span class="${d>0?'up':'down'} u-dm">${d>0?'▲':'▼'} ${pf(Math.abs(d))}</span>`;}
+/* 지역 기준이 들어간 품목 선택 */
 uPicker=function(){
   const cats=[...new Set(CATALOG.map(r=>r[0]))];
   const quick=SAMPLE.map(s=>{const i=CATALOG.findIndex(r=>r[5]===s.id);return `<button type="button" class="u-q" data-row="${i}" aria-pressed="${i===PC.row}"><b>${esc(s.name)}</b><small>${esc(String(s.spec||'').split('×')[0])}</small></button>`;}).join('');
@@ -31,6 +33,7 @@ uPicker=function(){
     <p class="u-note">${REGIONS[U_REG]} 2026.11 가격과 전월 대비입니다. <span class="u-badge">추이 분석</span> 품목은 협회 제공 실제 가격이고, 나머지 품목 가격은 화면 구성을 위한 <b>예시</b>입니다.</p>
   </section>`;
 };
+/* 예시 가격 품목의 추이·시황 영역 */
 function uDetailSample(i){
   const r=CATALOG[i],vals=U_SERIES[i],n=TC.period,regs=TC.on.flatMap((v,j)=>v?[j]:[]);
   const it={id:'u'+i,name:r[1],full:r[1],spec:r[2],unit:r[3],values:vals};

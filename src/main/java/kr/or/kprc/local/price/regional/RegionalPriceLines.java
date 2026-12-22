@@ -16,6 +16,9 @@ public final class RegionalPriceLines {
 
     /** 추이 그래프 개월 수 */
     private static final int MONTHS = 36;
+    /** 지역별 가격 목록에서 비교하는 지역. 최신 월에 이 지역 가격이 하나도 없으면 목록에서 뺀다. */
+    private static final List<String> LISTED_REGIONS = List.of(
+            "부산", "대전", "대구", "광주", "춘천", "강릉", "청주", "천안", "전주", "울산", "창원", "제주");
 
     private RegionalPriceLines() {
     }
@@ -64,6 +67,12 @@ public final class RegionalPriceLines {
 
     /** 품목별로 모아 월마다 최고 버전만 남기고 한 줄로 만든다. */
     public static List<Line> pivot(List<Flat> flats) {
+        int end = flats.stream().mapToInt(flat -> flat.year() * 100 + flat.month()).max().orElse(0);
+        return pivot(flats, end);
+    }
+
+    /** trendEnd는 그래프가 끝나는 전체 최신 월이다. 표의 가격은 품목별 마지막 월을 쓴다. */
+    public static List<Line> pivot(List<Flat> flats, int trendEnd) {
         Map<String, List<Flat>> byProduct = new LinkedHashMap<>();
         for (Flat flat : flats) {
             byProduct.computeIfAbsent(textKey(flat), key -> new ArrayList<>()).add(flat);
@@ -74,7 +83,6 @@ public final class RegionalPriceLines {
             for (Flat flat : group) {
                 versionByMonth.merge(flat.year() * 100 + flat.month(), flat.version(), Math::max);
             }
-            int latestStamp = versionByMonth.keySet().stream().mapToInt(Integer::intValue).max().orElse(0);
             Map<Integer, Mutable> trend = new LinkedHashMap<>();
             for (Flat flat : group) {
                 int stamp = flat.year() * 100 + flat.month();
@@ -83,8 +91,14 @@ public final class RegionalPriceLines {
                 }
                 trend.computeIfAbsent(stamp, key -> new Mutable(flat)).put(flat);
             }
+            // 마지막 월의 표시 지역 가격이 비어 있으면, 표시할 가격이 있던 가장 최근 월을 표에 쓴다.
+            int latestStamp = trend.entrySet().stream()
+                    .filter(entry -> LISTED_REGIONS.stream().anyMatch(region -> entry.getValue().namedPrices().get(region) != null))
+                    .mapToInt(Map.Entry::getKey)
+                    .max()
+                    .orElseGet(() -> trend.keySet().stream().mapToInt(Integer::intValue).max().orElse(0));
             Mutable row = trend.get(latestStamp);
-            List<MonthPoint> points = fillMonths(latestStamp, trend);
+            List<MonthPoint> points = fillMonths(Math.max(latestStamp, trendEnd), trend);
             Map<String, Long> prices = row.namedPrices();
             lines.add(new Line(
                     row.flat.itemName(),
@@ -102,6 +116,7 @@ public final class RegionalPriceLines {
                     List.copyOf(points),
                     row.namedSteps()));
         }
+        lines.removeIf(line -> LISTED_REGIONS.stream().noneMatch(region -> line.prices().get(region) != null));
         lines.sort(Comparator.comparing((Line line) -> norm(line.itemName()))
                 .thenComparing(line -> norm(line.vendorName()))
                 .thenComparing(Line::spec, RegionalPriceLines::compareSpec));

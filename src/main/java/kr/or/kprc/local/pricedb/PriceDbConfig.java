@@ -19,12 +19,17 @@ public class PriceDbConfig {
         if (!properties.isConfigured()) {
             throw new IllegalStateException("kprc.price-db.enabled=true 이면 url과 username이 필요합니다.");
         }
-        return DataSourceBuilder.create()
+        DataSource dataSource = DataSourceBuilder.create()
                 .driverClassName("oracle.jdbc.OracleDriver")
                 .url(properties.getUrl())
                 .username(properties.getUsername())
                 .password(properties.getPassword())
                 .build();
+        // 가격 DB 연결은 조회만 한다.
+        if (dataSource instanceof com.zaxxer.hikari.HikariDataSource hikari) {
+            hikari.setReadOnly(true);
+        }
+        return dataSource;
     }
 
     /** 가격 조회 전용 JDBC */

@@ -146,6 +146,41 @@ class RegionalPriceLinesTest {
     }
 
     @Test
+    void rowWithoutListedRegionPriceIsExcluded() {
+        List<Line> lines = RegionalPriceLines.pivot(List.of(
+                named(2026, 12, 1, "전국만", "업체", "D10", "100", "전국", 900L),
+                named(2026, 12, 1, "부산있음", "업체", "D10", "801", "부산", 930L),
+                named(2026, 12, 1, "서울만", "업체", "D10", "101", "서울", 910L)));
+        assertThat(lines).extracting(Line::itemName).containsExactly("부산있음");
+    }
+
+    @Test
+    void nationwidePriceKeepsNationwideEvenWhenSpecMentionsJeju() {
+        List<Line> lines = RegionalPriceLines.pivot(List.of(
+                named(2026, 12, 1, "PF보드", "업체", "30T, 제주지역", "100", "전국", 12000L),
+                named(2026, 12, 1, "부산 가격", "업체", "30T, 제주지역", "801", "부산", 930L)));
+        assertThat(lines).extracting(Line::itemName).containsExactly("부산 가격");
+        assertThat(lines.get(0).prices()).containsEntry("부산", 930L).doesNotContainKey("제주");
+    }
+
+    @Test
+    void oldOnlyItemShowsPreviousPriceAndTrendEndsAtCommonMonth() {
+        List<Line> lines = RegionalPriceLines.pivot(List.of(
+                named(2026, 3, 1, "감귤", "시장거래가격", "노지귤 / 1kg", "801", "부산", 5240L),
+                named(2026, 10, 1, "감귤", "시장거래가격", "노지귤 / 1kg", "801", "부산", null),
+                named(2026, 12, 1, "하우스귤", "시장거래가격", "하우스귤 / 1kg", "801", "부산", 12610L)), 202612);
+
+        Line old = lines.stream().filter(line -> line.spec().equals("노지귤 / 1kg")).findFirst().orElseThrow();
+        assertThat(old.year()).isEqualTo(2026);
+        assertThat(old.month()).isEqualTo(3);
+        assertThat(old.prices()).containsEntry("부산", 5240L);
+        assertThat(old.trend()).hasSize(36);
+        assertThat(old.trend().get(35).year()).isEqualTo(2026);
+        assertThat(old.trend().get(35).month()).isEqualTo(12);
+        assertThat(old.trend().get(35).prices()).isEmpty();
+    }
+
+    @Test
     void differentSpecStaysSeparate() {
         List<Line> lines = RegionalPriceLines.pivot(List.of(
                 row("SN2", 2026, 12, 1, "P1", "D10", "801", "부산", 930L),

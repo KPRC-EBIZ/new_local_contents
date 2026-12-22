@@ -7,6 +7,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import kr.or.kprc.local.price.regional.RegionalPriceLines.Flat;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -19,32 +20,75 @@ import org.springframework.stereotype.Repository;
 @ConditionalOnProperty(prefix = "kprc.price-db", name = "enabled", havingValue = "true")
 public class RegionalPriceRepository {
 
-    /** 대분류(MAIN) 목록 — sql/regional/categories.sql */
-    private static final String CATEGORIES = sql("categories.sql");
-    /** 품종(TYPE) 목록 — sql/regional/types.sql */
+    /** 표시할 가격이 있는 대분류·품종 목록 — sql/regional/types.sql */
     private static final String TYPES = sql("types.sql");
     /** 신규 스냅샷 구간 가격 — sql/regional/prices-published.sql */
     private static final String PUBLISHED = sql("prices-published.sql");
     /** 레거시(KPAT) 구간 가격 — sql/regional/prices-legacy.sql */
     private static final String LEGACY = sql("prices-legacy.sql");
-    /** 해당 대분류·품종의 최신 스냅샷 YYYYMM (조회 기간 계산용) */
+    /** 전체 신규 마감의 최신 월. 구 DB에만 있는 품종도 같은 36개월을 조회한다. */
     private static final String LATEST =
-            "SELECT MAX(SNAPSHOT_YEAR * 100 + SNAPSHOT_MONTH) FROM CLOSING_PRICE_PRESENTATION WHERE MAIN_ID = ? AND TYPE_ID = ?";
-
+            "SELECT NVL((SELECT MAX(SNAPSHOT_YEAR * 100 + SNAPSHOT_MONTH) FROM CLOSING_PRICE_PRESENTATION), "
+                    + "(SELECT MAX(TO_NUMBER(PRN_YM)) FROM KPAT_PRNSUMITEM)) FROM DUAL";
     private final JdbcTemplate jdbc;
+    // 대분류와 품종 목록이 같은 조회를 두 번 실행하지 않도록 서비스 캐시와 같은 시간 동안 보관한다.
+    private volatile List<OptionRow> optionCache;
+    private volatile long optionCacheUntil;
 
     public RegionalPriceRepository(@Qualifier("priceJdbcTemplate") JdbcTemplate priceJdbcTemplate) {
         this.jdbc = priceJdbcTemplate;
     }
 
-    /** 대분류 드롭다운용 옵션 */
+    /** 대분류 드롭다운용 옵션. 표시할 품종이 없는 대분류는 빠진다. */
     public List<RegionalPriceSheet.Option> categories() {
-        return jdbc.query(CATEGORIES, (rs, rowNum) -> new RegionalPriceSheet.Option(rs.getString("MAIN_ID"), rs.getString("MAIN_NAME")));
+        Map<String, RegionalPriceSheet.Option> mains = new java.util.LinkedHashMap<>();
+        for (OptionRow row : options()) {
+            mains.putIfAbsent(row.mainId(), new RegionalPriceSheet.Option(row.mainId(), row.mainName()));
+        }
+        return List.copyOf(mains.values());
     }
 
     /** 대분류에 속한 품종 드롭다운용 옵션 */
     public List<RegionalPriceSheet.Option> types(String mainId) {
-        return jdbc.query(TYPES, (rs, rowNum) -> new RegionalPriceSheet.Option(rs.getString("TYPE_ID"), rs.getString("TYPE_NAME")), mainId);
+        List<RegionalPriceSheet.Option> types = new ArrayList<>();
+        for (OptionRow row : options()) {
+            if (row.mainId().equals(mainId)) {
+                types.add(new RegionalPriceSheet.Option(row.typeId(), row.typeName()));
+            }
+        }
+        return types;
+    }
+
+    void clearOptions() {
+        optionCache = null;
+    }
+
+    private synchronized List<OptionRow> options() {
+        if (optionCache != null && System.currentTimeMillis() < optionCacheUntil) {
+            return optionCache;
+        }
+        RegionalPricePeriod period = RegionalPricePeriod.endingAt(latestMonth());
+        optionCache = List.copyOf(jdbc.query(
+                TYPES,
+                (rs, rowNum) -> new OptionRow(
+                        rs.getString("MAIN_ID"),
+                        rs.getString("MAIN_NAME"),
+                        rs.getString("TYPE_ID"),
+                        rs.getString("TYPE_NAME")),
+                period.publishedFromStamp(),
+                period.publishedToStamp(),
+                period.legacyFromYm(),
+                period.legacyToYm()));
+        optionCacheUntil = System.currentTimeMillis() + java.util.concurrent.TimeUnit.HOURS.toMillis(6);
+        return optionCache;
+    }
+
+    int latestMonth() {
+        Integer latest = jdbc.query(LATEST, rs -> rs.next() ? (Integer) (rs.getObject(1) == null ? null : rs.getInt(1)) : null);
+        return latest == null ? 202610 : latest;
+    }
+
+    private record OptionRow(String mainId, String mainName, String typeId, String typeName) {
     }
 
     /**
@@ -52,20 +96,7 @@ public class RegionalPriceRepository {
      * published / legacy 구간을 나눠 각각 조회 후 합친다.
      */
     public List<Flat> prices(String mainId, String typeId) {
-        Integer latest = jdbc.query(LATEST, rs -> {
-            if (!rs.next()) {
-                return null;
-            }
-            Object value = rs.getObject(1);
-            if (value == null) {
-                return null;
-            }
-            return ((Number) value).intValue();
-        }, mainId, typeId);
-        if (latest == null) {
-            return List.of();
-        }
-        RegionalPricePeriod period = RegionalPricePeriod.endingAt(latest);
+        RegionalPricePeriod period = RegionalPricePeriod.endingAt(latestMonth());
         List<Flat> rows = new ArrayList<>();
         if (period.hasPublished()) {
             rows.addAll(jdbc.query(
@@ -82,6 +113,10 @@ public class RegionalPriceRepository {
                     (rs, rowNum) -> flat(rs),
                     mainId,
                     typeId,
+                    mainId,
+                    typeId,
+                    typeId,
+                    typeId,
                     period.legacyFromYm(),
                     period.legacyToYm()));
         }
@@ -91,7 +126,7 @@ public class RegionalPriceRepository {
     /** ResultSet → 가격표 평탄 행 */
     private static Flat flat(ResultSet rs) throws SQLException {
         return new Flat(
-                rs.getString("SNAPSHOT_ID"),
+                null,
                 rs.getInt("SNAPSHOT_YEAR"),
                 rs.getInt("SNAPSHOT_MONTH"),
                 rs.getInt("VERSION"),

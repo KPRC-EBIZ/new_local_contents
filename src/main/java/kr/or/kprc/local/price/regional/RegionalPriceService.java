@@ -67,6 +67,7 @@ public class RegionalPriceService {
         categories = null;
         typesByMain.clear();
         rowsBySheet.clear();
+        prices.clearOptions();
     }
 
     /** 기동 직후 기본 시트를 미리 읽는다. 실패해도 기동은 계속된다. */
@@ -127,7 +128,7 @@ public class RegionalPriceService {
             if (hit != null && hit.live()) {
                 return hit.value;
             }
-            List<Line> loaded = List.copyOf(RegionalPriceLines.pivot(prices.prices(mainId, typeId)));
+            List<Line> loaded = List.copyOf(RegionalPriceLines.pivot(prices.prices(mainId, typeId), prices.latestMonth()));
             rowsBySheet.put(key, new Entry<>(loaded, System.currentTimeMillis() + TTL_MS));
             trim(rowsBySheet, MAX_ROW_ENTRIES, key);
             return loaded;

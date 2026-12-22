@@ -26,6 +26,7 @@
     return `<nav class="lp-pager" aria-label="페이지">${btn('group-prev','«',w.groupStart===0)}${btn('prev','‹',w.page===0)}${nums}${btn('next','›',w.page>=w.totalPages-1)}${btn('group-next','»',w.groupEnd>=w.totalPages-1)}</nav>`;
   }
   const num=n=>n==null?'—':Number(n).toLocaleString('ko-KR');
+  const shownPage=v=>v==null||String(v).trim()===''?'—':v;
   const esc=s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   const cityList=kind=>kind==='living'?consumerCities:cities;
   const selected=kind=>cityList(kind).filter(name=>states[kind].cities.has(name));
@@ -66,16 +67,6 @@
   }
   function columns(names,symbol=''){
     return names.map(name=>`<th scope="col" class="lp-number">${name}${symbol}</th>`).join('');
-  }
-  function regionHeading(name, rows){
-    let mark='';
-    for(const row of rows){
-      const next=row.steps?.[name];
-      if(!next)continue;
-      if(!mark)mark=next;
-      else if(mark!==next)return name;
-    }
-    return mark?name+mark:name;
   }
   const palette=['#1d55aa','#7b449e','#087d72','#ac4a12','#a33563','#62772c','#156480','#623ca0','#496d39','#905717','#6365a1','#8b4966'];
   /* 선택 품목의 지역별 그래프 값 */
@@ -229,7 +220,7 @@
       vendorW:Math.max(columnWidth(head[1],'업체명'),widest(body[1],rows.map(row=>row.vendorName))),
       specW:Math.max(columnWidth(head[2],'모델 · 규격'),widest(body[2],rows.map(row=>row.spec))),
       unitW:Math.max(columnWidth(head[3],'단위'),widest(body[3],rows.map(row=>row.unit))),
-      pageW:Math.max(columnWidth(head[head.length-1],'페이지'),widest(body[body.length-1],rows.map(row=>row.pageNo)))
+      pageW:Math.max(columnWidth(head[head.length-1],'페이지'),widest(body[body.length-1],rows.map(row=>shownPage(row.pageNo))))
     };
     state.fixedRows=rows;
     state.fixedWidths=widths;
@@ -247,7 +238,7 @@
     const body=table.tBodies[0].rows[0].cells;
     let regionMin=0;
     for(const name of names){
-      regionMin=Math.max(regionMin,columnWidth(head[4],regionHeading(name,rows)));
+      regionMin=Math.max(regionMin,columnWidth(head[4],name));
       regionMin=Math.max(regionMin,widest(body[4],rows.map(row=>num(row.prices?.[name]))));
     }
     const fixedSum=nameW+vendorW+specW+unitW+pageW;
@@ -306,10 +297,9 @@
       const w=pageWindow(state.rows.length, state.page||0);
       state.page=w.page;
       const colgroup=`<colgroup><col class="lp-col-name"><col class="lp-col-vendor"><col class="lp-col-spec"><col class="lp-col-unit">${names.map(()=>'<col class="lp-col-price">').join('')}<col class="lp-col-page"></colgroup>`;
-      const headings=names.map(name=>regionHeading(name,state.rows));
-      body=`<div class="lp-scroll" tabindex="0" role="region" aria-label="지역별가격 표, 가로 스크롤 가능"><table class="lp-reg-table" style="--lp-prices:${names.length}">${colgroup}<thead><tr><th scope="col" class="lp-cell-name">품명</th><th scope="col">업체명</th><th scope="col">모델 · 규격</th><th scope="col" class="lp-mid">단위</th>${columns(headings)}<th scope="col" class="lp-mid">페이지</th></tr></thead>
+      body=`<div class="lp-scroll" tabindex="0" role="region" aria-label="지역별가격 표, 가로 스크롤 가능"><table class="lp-reg-table" style="--lp-prices:${names.length}">${colgroup}<thead><tr><th scope="col" class="lp-cell-name">품명</th><th scope="col">업체명</th><th scope="col">모델 · 규격</th><th scope="col" class="lp-mid">단위</th>${columns(names)}<th scope="col" class="lp-mid">페이지</th></tr></thead>
         <tbody>${state.rows.slice(w.start,w.end).map((row,rowIndex)=>{const i=w.start+rowIndex;return `<tr data-lp-row="${i}" data-selected="${i===state.chartRow}" tabindex="0"><th scope="row" class="lp-cell-name">${esc(row.itemName)}</th><td class="lp-clip">${esc(row.vendorName)}</td><td class="lp-spec">${esc(row.spec)}</td><td class="lp-mid">${esc(row.unit)}</td>
-          ${names.map(city=>`<td class="lp-number">${num(row.prices?.[city])}</td>`).join('')}<td class="lp-mid">${esc(row.pageNo)}</td></tr>`;}).join('')}</tbody></table></div>
+          ${names.map(city=>`<td class="lp-number">${num(row.prices?.[city])}</td>`).join('')}<td class="lp-mid">${esc(shownPage(row.pageNo))}</td></tr>`;}).join('')}</tbody></table></div>
         ${pagerHtml(w)}
         <div class="lp-foot"><p>단위: 원 · ${periodCaption(kind)}. 행을 누르면 아래 그래프에 그 품목이 표시됩니다.</p></div>`;
     }else{
@@ -335,6 +325,10 @@
     state.chartRow=index;state.chartPoint=null;
     for(const item of root.querySelectorAll('[data-lp-row]'))item.setAttribute('data-selected',String(Number(item.dataset.lpRow)===index));
     drawChart(root,false);
+    const foot=root.querySelector('[data-lp-result] .lp-foot p');
+    if(foot)foot.textContent=`단위: 원 · ${periodCaption('regional')}. 행을 누르면 아래 그래프에 그 품목이 표시됩니다.`;
+    const sample=root.querySelector('[data-lp-sample]');
+    if(sample)sample.textContent=periodCaption('regional');
     const card=root.querySelector('[data-lp-trend]');
     if(card.getBoundingClientRect().top>window.innerHeight-180){
       const behavior=window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth';
@@ -351,9 +345,16 @@
     if(form){
       const cat=form.querySelector('[data-lp-category]');
       const prod=form.querySelector('[data-lp-product]');
-      cat.addEventListener('change',()=>{loadRegional(root,cat.value,'',true);});
+      cat.addEventListener('change',()=>{
+        loadRegional(root,cat.value,'',true).then(()=>{
+          const first=prod.value;
+          if(first)prefetchRegional(cat.value,first);
+        });
+      });
+      prod.addEventListener('change',()=>{prefetchRegional(cat.value,prod.value);});
       form.addEventListener('submit',event=>{
         event.preventDefault();state.chartRow=0;state.chartPoint=null;state.page=0;
+        if(!memGet(cat.value,prod.value,false))state.rows=null;
         const pending=loadRegional(root,cat.value,prod.value,false);
         draw(root);
         pending.then(()=>{draw(root);hint.textContent=`${state.category} / ${state.item} 검색 결과를 표시했습니다.`;});
@@ -437,6 +438,15 @@
     const prod=root.querySelector('[data-lp-product]');
     if(cat)cat.innerHTML=choice(sheet.mains||[],sheet.mainId);
     if(prod)prod.innerHTML=choice((sheet.types||[]).slice().sort((a,b)=>(a.name||'').localeCompare(b.name||'','ko')),sheet.typeId);
+  }
+  /* 검색 전에 서버 캐시만 채운다. 화면의 현재 표는 바꾸지 않는다. */
+  function prefetchRegional(mainId,typeId){
+    if(!mainId||!typeId||memGet(mainId,typeId,false))return;
+    const query=new URLSearchParams({mainId,typeId});
+    fetch((window.__KPRC_CTX||'')+'/api/regional-prices/sheet?'+query).then(response=>{
+      if(!response.ok)throw new Error('sheet');
+      return response.json();
+    }).then(sheet=>{memPut(mainId,typeId,false,sheet);}).catch(()=>{});
   }
   /* 가격표 API */
   function loadRegional(root,mainId,typeId,listsOnly){

@@ -39,7 +39,7 @@ public class LocalContentApplication extends SpringBootServletInitializer {
     protected SpringApplicationBuilder configure(SpringApplicationBuilder builder) {
         return builder.sources(LocalContentApplication.class);
     }
-
+ 
     /** 내장 서버로 기동한다. */
     public static void main(String[] args) {
         SpringApplication.run(LocalContentApplication.class, args);

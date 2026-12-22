@@ -5,13 +5,15 @@ import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/** 한 품목은 가장 최근 월의 가장 높은 버전 한 줄이다. 지역은 열이고, 추이는 최근 36개월이다. */
+/** 한 품목은 최신 월의 가장 높은 버전 한 줄이다. 최신 월에 표시 지역 가격이 없으면 줄을 만들지 않는다. */
 public final class RegionalPriceLines {
 
     /** 추이 그래프 개월 수 */
@@ -47,7 +49,7 @@ public final class RegionalPriceLines {
     public record MonthPoint(int year, int month, Map<String, Long> prices) {
     }
 
-    /** 화면 한 줄. prices·latest는 최신 월 가격, trend는 36개월, steps는 등급 원문자. */
+    /** 화면 한 줄. prices·latest는 최신 월 가격, trend는 36개월. */
     public record Line(
             String itemName,
             String vendorName,
@@ -61,8 +63,7 @@ public final class RegionalPriceLines {
             String saleCondId,
             Map<String, Long> prices,
             Map<String, Long> latest,
-            List<MonthPoint> trend,
-            Map<String, String> steps) {
+            List<MonthPoint> trend) {
     }
 
     /** 품목별로 모아 월마다 최고 버전만 남기고 한 줄로 만든다. */
@@ -71,13 +72,10 @@ public final class RegionalPriceLines {
         return pivot(flats, end);
     }
 
-    /** trendEnd는 그래프가 끝나는 전체 최신 월이다. 표의 가격은 품목별 마지막 월을 쓴다. */
+    /** trendEnd는 신규DB 최신 월이다. 표 가격도 그 월만 쓴다. */
     public static List<Line> pivot(List<Flat> flats, int trendEnd) {
         Map<String, List<Flat>> byProduct = new LinkedHashMap<>();
-        for (Flat flat : flats) {
-            if (!listed(flat)) {
-                continue;
-            }
+        for (Flat flat : onlyLatestItems(flats, trendEnd)) {
             byProduct.computeIfAbsent(textKey(flat), key -> new ArrayList<>()).add(flat);
         }
         List<Line> lines = new ArrayList<>();
@@ -94,14 +92,11 @@ public final class RegionalPriceLines {
                 }
                 trend.computeIfAbsent(stamp, key -> new Mutable(flat)).put(flat);
             }
-            // 마지막 월의 표시 지역 가격이 비어 있으면, 표시할 가격이 있던 가장 최근 월을 표에 쓴다.
-            int latestStamp = trend.entrySet().stream()
-                    .filter(entry -> LISTED_REGIONS.stream().anyMatch(region -> entry.getValue().namedPrices().get(region) != null))
-                    .mapToInt(Map.Entry::getKey)
-                    .max()
-                    .orElseGet(() -> trend.keySet().stream().mapToInt(Integer::intValue).max().orElse(0));
-            Mutable row = trend.get(latestStamp);
-            List<MonthPoint> points = fillMonths(Math.max(latestStamp, trendEnd), trend);
+            Mutable row = trend.get(trendEnd);
+            if (row == null || !hasListedPrice(row.namedPrices())) {
+                continue;
+            }
+            List<MonthPoint> points = fillMonths(trendEnd, trend);
             Map<String, Long> prices = row.namedPrices();
             lines.add(new Line(
                     row.flat.itemName(),
@@ -116,21 +111,43 @@ public final class RegionalPriceLines {
                     row.flat.saleCondId(),
                     prices,
                     prices,
-                    List.copyOf(points),
-                    row.namedSteps()));
+                    List.copyOf(points)));
         }
-        lines.removeIf(line -> LISTED_REGIONS.stream().noneMatch(region -> line.prices().get(region) != null));
         lines.sort(Comparator.comparing((Line line) -> norm(line.itemName()))
                 .thenComparing(line -> norm(line.vendorName()))
                 .thenComparing(Line::spec, RegionalPriceLines::compareSpec));
         return List.copyOf(lines);
     }
 
-    /** 최신 월부터 36칸. 없는 달은 빈 가격으로 두어 그래프 가로축을 맞춘다. */
+    /** 최신 월에 표시 지역 가격이 있는 품목의 행만 남긴다. */
+    static List<Flat> onlyLatestItems(List<Flat> flats, int latest) {
+        Set<String> keys = new HashSet<>();
+        for (Flat flat : flats) {
+            if (listed(flat) && flat.price() != null && stamp(flat) == latest) {
+                keys.add(textKey(flat));
+            }
+        }
+        List<Flat> kept = new ArrayList<>();
+        for (Flat flat : flats) {
+            if (listed(flat) && keys.contains(textKey(flat))) {
+                kept.add(flat);
+            }
+        }
+        return kept;
+    }
+
+    /** 조회 상한 36개월 안에서, 표시 지역 가격이 처음 있는 달부터 최신 월까지 채운다. 중간 공백은 빈 달로 남긴다. */
     private static List<MonthPoint> fillMonths(int latestStamp, Map<Integer, Mutable> trend) {
         YearMonth end = YearMonth.of(latestStamp / 100, latestStamp % 100);
         YearMonth start = end.minusMonths(MONTHS - 1L);
-        List<MonthPoint> points = new ArrayList<>(MONTHS);
+        for (YearMonth month = start; !month.isAfter(end); month = month.plusMonths(1)) {
+            Mutable values = trend.get(month.getYear() * 100 + month.getMonthValue());
+            if (values != null && hasListedPrice(values.namedPrices())) {
+                start = month;
+                break;
+            }
+        }
+        List<MonthPoint> points = new ArrayList<>();
         for (YearMonth month = start; !month.isAfter(end); month = month.plusMonths(1)) {
             int stamp = month.getYear() * 100 + month.getMonthValue();
             Mutable values = trend.get(stamp);
@@ -177,6 +194,14 @@ public final class RegionalPriceLines {
         return flat.regionName() != null && LISTED_REGIONS.contains(flat.regionName().trim());
     }
 
+    private static int stamp(Flat flat) {
+        return flat.year() * 100 + flat.month();
+    }
+
+    private static boolean hasListedPrice(Map<String, Long> prices) {
+        return LISTED_REGIONS.stream().anyMatch(region -> prices.get(region) != null);
+    }
+
     /** 같은 화면 줄로 묶는 키. 품목·업체·모델·규격·단위. */
     private static String textKey(Flat flat) {
         return norm(flat.itemName()) + "\n" + norm(flat.vendorName()) + "\n" + norm(flat.modelName()) + "\n" + norm(flat.spec()) + "\n" + norm(flat.unit());
@@ -185,18 +210,6 @@ public final class RegionalPriceLines {
     /** null은 빈 문자열, 아니면 앞뒤 공백 제거. */
     private static String norm(String value) {
         return value == null ? "" : value.trim();
-    }
-
-    /** 판매등급 숫자 한 자리를 ⓪~⑨로 바꾼다. 그 외는 빈 문자열. */
-    static String circle(String code) {
-        if (code == null || code.isBlank()) {
-            return "";
-        }
-        String trimmed = code.trim();
-        if (trimmed.length() != 1 || trimmed.charAt(0) < '0' || trimmed.charAt(0) > '9') {
-            return "";
-        }
-        return "⓪①②③④⑤⑥⑦⑧⑨".substring(trimmed.charAt(0) - '0', trimmed.charAt(0) - '0' + 1);
     }
 
     /** 규격이 비어 있으면 모델명을 보여 준다. */
@@ -212,13 +225,12 @@ public final class RegionalPriceLines {
         private final Flat flat;
         private final Map<String, Long> prices = new LinkedHashMap<>();
         private final Map<String, String> names = new LinkedHashMap<>();
-        private final Map<String, String> steps = new LinkedHashMap<>();
 
         private Mutable(Flat flat) {
             this.flat = flat;
         }
 
-        /** 지역 id별 가격·이름·등급 표시를 한 번씩만 넣는다. */
+        /** 지역 id별 가격·이름을 한 번씩만 넣는다. */
         private void put(Flat row) {
             if (row.regionId() == null || row.regionId().isBlank()) {
                 return;
@@ -227,28 +239,12 @@ public final class RegionalPriceLines {
             if (row.regionName() != null && !row.regionName().isBlank()) {
                 names.putIfAbsent(row.regionId(), row.regionName());
             }
-            String mark = circle(row.saleClass());
-            if (!mark.isEmpty()) {
-                steps.putIfAbsent(row.regionId(), mark);
-            }
         }
 
         /** 지역 id 키를 지역명 키의 가격으로 바꾼다. */
         private Map<String, Long> namedPrices() {
             Map<String, Long> named = new LinkedHashMap<>();
             for (Map.Entry<String, Long> entry : prices.entrySet()) {
-                String name = names.get(entry.getKey());
-                if (name != null) {
-                    named.putIfAbsent(name, entry.getValue());
-                }
-            }
-            return named;
-        }
-
-        /** 지역 id 키를 지역명 키의 등급 원문자로 바꾼다. */
-        private Map<String, String> namedSteps() {
-            Map<String, String> named = new LinkedHashMap<>();
-            for (Map.Entry<String, String> entry : steps.entrySet()) {
                 String name = names.get(entry.getKey());
                 if (name != null) {
                     named.putIfAbsent(name, entry.getValue());

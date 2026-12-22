@@ -22,6 +22,18 @@ class RegionalPricePeriodTest {
     }
 
     @Test
+    void windowMovesWhenLatestMonthBecomesJanuary2027() {
+        RegionalPricePeriod period = RegionalPricePeriod.endingAt(202701);
+
+        assertThat(period.from()).isEqualTo(YearMonth.of(2024, 2));
+        assertThat(period.to()).isEqualTo(YearMonth.of(2027, 1));
+        assertThat(period.publishedFromStamp()).isEqualTo(202611);
+        assertThat(period.publishedToStamp()).isEqualTo(202701);
+        assertThat(period.legacyFromYm()).isEqualTo("202402");
+        assertThat(period.legacyToYm()).isEqualTo("202610");
+    }
+
+    @Test
     void skipsLegacyWhenWindowStartsAfterLegacyEnd() {
         RegionalPricePeriod period = RegionalPricePeriod.endingAt(202912);
 

@@ -128,7 +128,8 @@ public class RegionalPriceService {
             if (hit != null && hit.live()) {
                 return hit.value;
             }
-            List<Line> loaded = List.copyOf(RegionalPriceLines.pivot(prices.prices(mainId, typeId), prices.latestMonth()));
+            int latest = prices.latestMonth();
+            List<Line> loaded = List.copyOf(RegionalPriceLines.pivot(prices.prices(mainId, typeId), latest));
             rowsBySheet.put(key, new Entry<>(loaded, System.currentTimeMillis() + TTL_MS));
             trim(rowsBySheet, MAX_ROW_ENTRIES, key);
             return loaded;

@@ -8,6 +8,7 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import kr.or.kprc.local.price.regional.RegionalPriceLines.Flat;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -26,14 +27,19 @@ public class RegionalPriceRepository {
     private static final String PUBLISHED = sql("prices-published.sql");
     /** 레거시(KPAT) 구간 가격 — sql/regional/prices-legacy.sql */
     private static final String LEGACY = sql("prices-legacy.sql");
-    /** 전체 신규 마감의 최신 월. 구 DB에만 있는 품종도 같은 36개월을 조회한다. */
-    private static final String LATEST =
-            "SELECT NVL((SELECT MAX(SNAPSHOT_YEAR * 100 + SNAPSHOT_MONTH) FROM CLOSING_PRICE_PRESENTATION), "
-                    + "(SELECT MAX(TO_NUMBER(PRN_YM)) FROM KPAT_PRNSUMITEM)) FROM DUAL";
+    /** 신규 마감의 최신 월. */
+    private static final String LATEST_PUBLISHED =
+            "SELECT MAX(SNAPSHOT_YEAR * 100 + SNAPSHOT_MONTH) FROM CLOSING_PRICE_PRESENTATION";
+    /** 신규 마감이 없을 때만 구 발행의 최신 월. MAX 뒤에 숫자로 바꿔 행마다 변환하지 않는다. */
+    private static final String LATEST_LEGACY = "SELECT TO_NUMBER(MAX(PRN_YM)) FROM KPAT_PRNSUMITEM";
+    /** 지역별가격에서 빼는 대분류. 실제 목록 API에서 확인한 MAIN_ID. */
+    private static final Set<String> HIDDEN_MAINS = Set.of("96", "97");
     private final JdbcTemplate jdbc;
     // 대분류와 품종 목록이 같은 조회를 두 번 실행하지 않도록 서비스 캐시와 같은 시간 동안 보관한다.
     private volatile List<OptionRow> optionCache;
     private volatile long optionCacheUntil;
+    private volatile Integer latestMonthCache;
+    private volatile long latestMonthUntil;
 
     public RegionalPriceRepository(@Qualifier("priceJdbcTemplate") JdbcTemplate priceJdbcTemplate) {
         this.jdbc = priceJdbcTemplate;
@@ -61,13 +67,13 @@ public class RegionalPriceRepository {
 
     void clearOptions() {
         optionCache = null;
+        latestMonthCache = null;
     }
 
     private synchronized List<OptionRow> options() {
         if (optionCache != null && System.currentTimeMillis() < optionCacheUntil) {
             return optionCache;
         }
-        RegionalPricePeriod period = RegionalPricePeriod.endingAt(latestMonth());
         optionCache = List.copyOf(jdbc.query(
                 TYPES,
                 (rs, rowNum) -> new OptionRow(
@@ -75,17 +81,39 @@ public class RegionalPriceRepository {
                         rs.getString("MAIN_NAME"),
                         rs.getString("TYPE_ID"),
                         rs.getString("TYPE_NAME")),
-                period.publishedFromStamp(),
-                period.publishedToStamp(),
-                period.legacyFromYm(),
-                period.legacyToYm()));
+                latestMonth()).stream().filter(row -> shownMain(row.mainId())).toList());
         optionCacheUntil = System.currentTimeMillis() + java.util.concurrent.TimeUnit.HOURS.toMillis(6);
         return optionCache;
     }
 
     int latestMonth() {
-        Integer latest = jdbc.query(LATEST, rs -> rs.next() ? (Integer) (rs.getObject(1) == null ? null : rs.getInt(1)) : null);
-        return latest == null ? 202610 : latest;
+        Integer hit = latestMonthCache;
+        if (hit != null && System.currentTimeMillis() < latestMonthUntil) {
+            return hit;
+        }
+        synchronized (this) {
+            hit = latestMonthCache;
+            if (hit != null && System.currentTimeMillis() < latestMonthUntil) {
+                return hit;
+            }
+            Integer latest = queryMonth(LATEST_PUBLISHED);
+            if (latest == null) {
+                latest = queryMonth(LATEST_LEGACY);
+            }
+            int month = latest == null ? 202610 : latest;
+            latestMonthCache = month;
+            latestMonthUntil = System.currentTimeMillis() + java.util.concurrent.TimeUnit.HOURS.toMillis(6);
+            return month;
+        }
+    }
+
+    private Integer queryMonth(String sql) {
+        return jdbc.query(sql, rs -> rs.next() && rs.getObject(1) != null ? rs.getInt(1) : null);
+    }
+
+    /** 정부구매물자(물가자료하권)·기획조사는 목록과 품종에서 뺀다. */
+    static boolean shownMain(String mainId) {
+        return mainId != null && !HIDDEN_MAINS.contains(mainId.trim());
     }
 
     private record OptionRow(String mainId, String mainName, String typeId, String typeName) {
@@ -120,7 +148,7 @@ public class RegionalPriceRepository {
                     period.legacyFromYm(),
                     period.legacyToYm()));
         }
-        return List.copyOf(rows);
+        return List.copyOf(RegionalPriceLines.onlyLatestItems(rows, latestMonth()));
     }
 
     /** ResultSet → 가격표 평탄 행 */

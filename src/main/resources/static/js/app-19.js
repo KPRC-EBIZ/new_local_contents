@@ -153,6 +153,11 @@
     if(!labels.length)return '월별 · 협회 게시자료 기준';
     return `${labels[0]} ~ ${labels[labels.length-1]} · 월별 · 협회 게시자료 기준`;
   }
+  function compareCaption(kind){
+    const info=chartInfo(kind);
+    if(!info||!info.row.year||!info.row.month)return '월별 · 협회 게시자료 기준';
+    return `${monthLabel(info.row,true)} · 월별 · 협회 게시자료 기준`;
+  }
   /* 추이·비교 그래프 */
   function drawChart(root,full){
     const kind=root.dataset.lpKind,living=kind==='living',state=states[kind],card=root.querySelector('[data-lp-trend]'),info=chartInfo(kind);
@@ -168,7 +173,7 @@
     const index=Math.min(state.chartPoint??(model.trend?model.labels.length-1:0),model.labels.length-1);
     for(const b of card.querySelectorAll('[data-lp-chart-mode]'))b.setAttribute('aria-pressed',String(b.dataset.lpChartMode===state.chartMode));
     const note=card.querySelector('[data-lp-chart-note]');
-    if(note)note.innerHTML=kind==='regional'?(model.trend?periodCaption(kind):'조회 표에 표시한 같은 품목·규격의 확인 가격입니다.'):(model.trend?'<span class="lp-chart-tag">시연용 가상값</span> 기간별 표시 방식 예시이며, 협회 조사 이력이 아닙니다.':'조회 표에 표시한 같은 품목의 확인 가격입니다.');
+    if(note)note.innerHTML=kind==='regional'?(model.trend?periodCaption(kind):compareCaption(kind)):(model.trend?'<span class="lp-chart-tag">시연용 가상값</span> 기간별 표시 방식 예시이며, 협회 조사 이력이 아닙니다.':'조회 표에 표시한 같은 품목의 확인 가격입니다.');
     card.querySelector('[data-lp-chart-content]').innerHTML=`
       <div class="lp-chart-scroll">${chartSvg(model,info.unit,index)}</div>
       <div class="lp-chart-detail" data-lp-chart-detail role="status">${chartReadout(model,index)}</div>`;
@@ -224,7 +229,6 @@
       vendorW:Math.max(columnWidth(head[1],'업체명'),widest(body[1],rows.map(row=>row.vendorName))),
       specW:Math.max(columnWidth(head[2],'모델 · 규격'),widest(body[2],rows.map(row=>row.spec))),
       unitW:Math.max(columnWidth(head[3],'단위'),widest(body[3],rows.map(row=>row.unit))),
-      monthW:Math.max(columnWidth(head[head.length-2],'기준월'),widest(body[body.length-2],rows.map(row=>`${row.year}.${String(row.month).padStart(2,'0')}`))),
       pageW:Math.max(columnWidth(head[head.length-1],'페이지'),widest(body[body.length-1],rows.map(row=>row.pageNo)))
     };
     state.fixedRows=rows;
@@ -238,7 +242,7 @@
     const names=selected('regional');
     const rows=states.regional.rows||[];
     const fixed=fixedColumnWidths(table,rows);
-    const {nameW,vendorW,specW,unitW,monthW,pageW}=fixed;
+    const {nameW,vendorW,specW,unitW,pageW}=fixed;
     const head=table.tHead.rows[0].cells;
     const body=table.tBodies[0].rows[0].cells;
     let regionMin=0;
@@ -246,7 +250,7 @@
       regionMin=Math.max(regionMin,columnWidth(head[4],regionHeading(name,rows)));
       regionMin=Math.max(regionMin,widest(body[4],rows.map(row=>num(row.prices?.[name]))));
     }
-    const fixedSum=nameW+vendorW+specW+unitW+monthW+pageW;
+    const fixedSum=nameW+vendorW+specW+unitW+pageW;
     const room=scroll.clientWidth-fixedSum;
     const region=[];
     if(names.length&&room>=regionMin*names.length){
@@ -256,7 +260,7 @@
     }else{
       for(let i=0;i<names.length;i++)region.push(Math.max(regionMin,1));
     }
-    const widths=[nameW,vendorW,specW,unitW,...region,monthW,pageW];
+    const widths=[nameW,vendorW,specW,unitW,...region,pageW];
     const tableW=widths.reduce((sum,width)=>sum+width,0);
     const key=widths.join(',');
     if(table.dataset.lpCols===key)return;
@@ -301,11 +305,11 @@
       summary=`${state.category} / ${state.item}`;
       const w=pageWindow(state.rows.length, state.page||0);
       state.page=w.page;
-      const colgroup=`<colgroup><col class="lp-col-name"><col class="lp-col-vendor"><col class="lp-col-spec"><col class="lp-col-unit">${names.map(()=>'<col class="lp-col-price">').join('')}<col class="lp-col-page"><col class="lp-col-page"></colgroup>`;
+      const colgroup=`<colgroup><col class="lp-col-name"><col class="lp-col-vendor"><col class="lp-col-spec"><col class="lp-col-unit">${names.map(()=>'<col class="lp-col-price">').join('')}<col class="lp-col-page"></colgroup>`;
       const headings=names.map(name=>regionHeading(name,state.rows));
-      body=`<div class="lp-scroll" tabindex="0" role="region" aria-label="지역별가격 표, 가로 스크롤 가능"><table class="lp-reg-table" style="--lp-prices:${names.length}">${colgroup}<thead><tr><th scope="col" class="lp-cell-name">품명</th><th scope="col">업체명</th><th scope="col">모델 · 규격</th><th scope="col" class="lp-mid">단위</th>${columns(headings)}<th scope="col" class="lp-mid">기준월</th><th scope="col" class="lp-mid">페이지</th></tr></thead>
+      body=`<div class="lp-scroll" tabindex="0" role="region" aria-label="지역별가격 표, 가로 스크롤 가능"><table class="lp-reg-table" style="--lp-prices:${names.length}">${colgroup}<thead><tr><th scope="col" class="lp-cell-name">품명</th><th scope="col">업체명</th><th scope="col">모델 · 규격</th><th scope="col" class="lp-mid">단위</th>${columns(headings)}<th scope="col" class="lp-mid">페이지</th></tr></thead>
         <tbody>${state.rows.slice(w.start,w.end).map((row,rowIndex)=>{const i=w.start+rowIndex;return `<tr data-lp-row="${i}" data-selected="${i===state.chartRow}" tabindex="0"><th scope="row" class="lp-cell-name">${esc(row.itemName)}</th><td class="lp-clip">${esc(row.vendorName)}</td><td class="lp-spec">${esc(row.spec)}</td><td class="lp-mid">${esc(row.unit)}</td>
-          ${names.map(city=>`<td class="lp-number">${num(row.prices?.[city])}</td>`).join('')}<td class="lp-mid">${row.year}.${String(row.month).padStart(2,'0')}</td><td class="lp-mid">${esc(row.pageNo)}</td></tr>`;}).join('')}</tbody></table></div>
+          ${names.map(city=>`<td class="lp-number">${num(row.prices?.[city])}</td>`).join('')}<td class="lp-mid">${esc(row.pageNo)}</td></tr>`;}).join('')}</tbody></table></div>
         ${pagerHtml(w)}
         <div class="lp-foot"><p>단위: 원 · ${periodCaption(kind)}. 행을 누르면 아래 그래프에 그 품목이 표시됩니다.</p></div>`;
     }else{

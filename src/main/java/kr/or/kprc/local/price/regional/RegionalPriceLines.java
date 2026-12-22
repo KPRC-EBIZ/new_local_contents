@@ -67,7 +67,7 @@ public final class RegionalPriceLines {
 
     /** 품목별로 모아 월마다 최고 버전만 남기고 한 줄로 만든다. */
     public static List<Line> pivot(List<Flat> flats) {
-        int end = flats.stream().mapToInt(flat -> flat.year() * 100 + flat.month()).max().orElse(0);
+        int end = flats.stream().filter(RegionalPriceLines::listed).mapToInt(flat -> flat.year() * 100 + flat.month()).max().orElse(0);
         return pivot(flats, end);
     }
 
@@ -75,6 +75,9 @@ public final class RegionalPriceLines {
     public static List<Line> pivot(List<Flat> flats, int trendEnd) {
         Map<String, List<Flat>> byProduct = new LinkedHashMap<>();
         for (Flat flat : flats) {
+            if (!listed(flat)) {
+                continue;
+            }
             byProduct.computeIfAbsent(textKey(flat), key -> new ArrayList<>()).add(flat);
         }
         List<Line> lines = new ArrayList<>();
@@ -167,6 +170,11 @@ public final class RegionalPriceLines {
             numbers.add(new BigDecimal(matcher.group()));
         }
         return numbers;
+    }
+
+    /** 표시 대상 12개 지역만 표와 그래프에 넣는다. */
+    private static boolean listed(Flat flat) {
+        return flat.regionName() != null && LISTED_REGIONS.contains(flat.regionName().trim());
     }
 
     /** 같은 화면 줄로 묶는 키. 품목·업체·모델·규격·단위. */

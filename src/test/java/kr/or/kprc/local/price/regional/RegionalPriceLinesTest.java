@@ -131,7 +131,7 @@ class RegionalPriceLinesTest {
                 row("SN2", 2026, 12, 1, "P1", "16", "D10", "801", "부산", 930L),
                 row("SN2", 2026, 12, 1, "P1", "14", "D10", "601", "광주", 920L)));
         assertThat(lines).hasSize(1);
-        assertThat(lines.get(0).prices()).containsEntry("부산", 930L).containsEntry("광주", 920L).containsEntry("전국", 900L);
+        assertThat(lines.get(0).prices()).containsEntry("부산", 930L).containsEntry("광주", 920L).doesNotContainKey("전국");
     }
 
     @Test
@@ -142,7 +142,7 @@ class RegionalPriceLinesTest {
         List<Line> lines = RegionalPriceLines.pivot(List.of(
                 new Flat("SN", 2026, 12, 1, "P", "S", "품명", "업체", "D10", "D10", "㎏", "2", "100", "전국", 900L, "1"),
                 new Flat("SN", 2026, 12, 1, "P", "S", "품명", "업체", "D10", "D10", "㎏", "2", "801", "부산", 930L, "3")));
-        assertThat(lines.get(0).steps()).containsEntry("전국", "①").containsEntry("부산", "③");
+        assertThat(lines.get(0).steps()).containsEntry("부산", "③").doesNotContainKey("전국");
     }
 
     @Test

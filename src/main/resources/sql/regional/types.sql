@@ -12,6 +12,7 @@ WITH published AS (
     FROM CLOSING_PRICE_PRESENTATION P
     WHERE P.SNAPSHOT_YEAR * 100 + P.SNAPSHOT_MONTH BETWEEN ? AND ?
       AND P.SNAPSHOT_YEAR * 100 + P.SNAPSHOT_MONTH >= 202611
+      AND TRIM(P.REGION_NAME) IN ('부산', '대전', '대구', '광주', '춘천', '강릉', '청주', '천안', '전주', '울산', '창원', '제주')
 ),
 legacy_source AS (
     SELECT P.ITEMSTKOR_DS, P.AREACLAS_DS, P.RESCHPRICE,

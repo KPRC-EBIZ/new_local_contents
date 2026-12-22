@@ -16,6 +16,7 @@ WITH new_meta AS (
     FROM CLOSING_PRICE_PRESENTATION
     WHERE MAIN_ID = ?
       AND TYPE_ID = ?
+      AND TRIM(REGION_NAME) IN ('부산', '대전', '대구', '광주', '춘천', '강릉', '청주', '천안', '전주', '울산', '창원', '제주')
 ),
 legacy AS (
     SELECT P.ROWID AS RID,
@@ -58,6 +59,7 @@ legacy AS (
     )
       AND P.PRN_YM BETWEEN ? AND ?
       AND P.PRN_YM <= '202610'
+      AND TRIM(P.AREACLAS_DS) IN ('부산', '대전', '대구', '광주', '춘천', '강릉', '청주', '천안', '전주', '울산', '창원', '제주')
 )
 SELECT TO_NUMBER(SUBSTR(P.PRN_YM, 1, 4)) AS SNAPSHOT_YEAR,
        TO_NUMBER(SUBSTR(P.PRN_YM, 5, 2)) AS SNAPSHOT_MONTH,

@@ -19,7 +19,7 @@ FROM (
     WHERE P.MAIN_ID = ?
       AND P.TYPE_ID = ?
       AND (P.SNAPSHOT_YEAR * 100 + P.SNAPSHOT_MONTH) BETWEEN ? AND ?
-      AND TRIM(P.REGION_NAME) IN ('부산', '대전', '대구', '광주', '춘천', '강릉', '청주', '천안', '전주', '울산', '창원', '제주')
+      AND P.REGION_ID IN ('801', '401', '701', '601', '202', '204', '302', '403', '502', '804', '806', '901')
 ) C
 LEFT JOIN VENDOR_MASTER V
   ON V.VENDOR_ID = C.SELLER_ID

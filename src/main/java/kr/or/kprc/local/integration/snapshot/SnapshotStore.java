@@ -6,6 +6,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
+import kr.or.kprc.local.integration.g2b.G2bBidFilter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
@@ -46,6 +47,9 @@ public class SnapshotStore {
                 return Optional.of(hit.node);
             }
             JsonNode node = mapper.readTree(Files.readString(file, StandardCharsets.UTF_8));
+            if (isBidSnapshot(relativePath)) {
+                node = G2bBidFilter.keepG2b(node, mapper);
+            }
             cache.put(relativePath, new Cached(mtime, node));
             return Optional.of(node);
         } catch (IOException ex) {
@@ -74,7 +78,8 @@ public class SnapshotStore {
             return Optional.empty();
         }
         try {
-            return Optional.of(Files.readString(file, StandardCharsets.UTF_8));
+            String raw = Files.readString(file, StandardCharsets.UTF_8);
+            return Optional.of(isBidSnapshot(relativePath) ? G2bBidFilter.keepG2bJson(raw, mapper) : raw);
         } catch (IOException ex) {
             log.warn("스냅샷 원문 읽기 실패: {}", file, ex);
             return Optional.empty();
@@ -92,6 +97,11 @@ public class SnapshotStore {
         } catch (IOException ex) {
             return Optional.empty();
         }
+    }
+
+    /** 지회 입찰 스냅샷 경로인지. */
+    private static boolean isBidSnapshot(String relativePath) {
+        return relativePath.replace('\\', '/').endsWith("/bids.json");
     }
 
     /** 수정 시각과 파싱된 JSON. */

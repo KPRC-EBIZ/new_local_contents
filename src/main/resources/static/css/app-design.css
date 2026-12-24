@@ -82,6 +82,18 @@
 #nb-q{width:220px}
 .btbl td{vertical-align:middle}
 .btbl .t1{display:block;font-weight:600;color:var(--ink)}
+/* 메인 입찰 표만: 페이지마다 내용 길이로 열이 다시 잡히지 않게 고정 */
+#nb-list .tbl-wrap{overflow-x:visible}
+#nb-list table.btbl{table-layout:fixed;width:100%}
+#nb-list table.btbl col.bk{width:6%}
+#nb-list table.btbl col.bt{width:40%}
+#nb-list table.btbl col.ba{width:11%}
+#nb-list table.btbl col.bs{width:12%}
+#nb-list table.btbl col.bp{width:6%}
+#nb-list table.btbl col.bd{width:11%}
+#nb-list table.btbl col.bo{width:14%}
+#nb-list table.btbl th,#nb-list table.btbl td{white-space:normal;overflow-wrap:anywhere}
+#nb-list table.btbl .bdoc{white-space:normal;justify-content:center;text-align:center}
 .borg{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}
 .bkind{display:inline-flex;font-size:12px;font-weight:700;border-radius:6px;padding:2px 8px;white-space:nowrap}
 .k-공사{background:#E7EFFB;color:#1C5BC4}.k-용역{background:#EEF7EC;color:#2B8A47}.k-물품{background:#FFF3E2;color:#B05E00}.k-기타{background:#F1F3F6;color:#4A5568}

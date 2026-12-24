@@ -51,8 +51,8 @@ public class BranchDocumentController {
     }
 
     /**
-     * 통합 홈 입찰정보 탭용. 지회 페이지의 #kprc-bids와 동일한 JSON을 반환한다.
-     * 대전은 수집 스냅샷 우선, 없으면 원본 HTML에 내장된 블록을 사용한다.
+     * 통합 홈 입찰정보 탭용. 수집 스냅샷의 나라장터 공고만 반환한다.
+     * 스냅샷이 없으면 HTML 시안 목록으로 대체하지 않고 빈 목록을 준다.
      */
     @GetMapping(value = "/branch-bids/{branchId}", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<String> bids(@PathVariable String branchId) {
@@ -62,22 +62,6 @@ public class BranchDocumentController {
         Optional<String> snap = snapshots.readRaw(branchId + "/bids.json");
         if (snap.isPresent()) {
             return noStoreJson(snap.get());
-        }
-        try {
-            String html = StreamUtils.copyToString(
-                    new ClassPathResource("branch/orig-" + branchId + ".html").getInputStream(),
-                    StandardCharsets.UTF_8);
-            Matcher m = BID_BLOCK.matcher(html);
-            if (m.find()) {
-                String block = m.group();
-                int start = block.indexOf('>') + 1;
-                int end = block.lastIndexOf("</");
-                if (start > 0 && end > start) {
-                    return noStoreJson(block.substring(start, end).replace("<\\/", "</"));
-                }
-            }
-        } catch (IOException ignored) {
-            // fall through to empty payload
         }
         return noStoreJson("{\"version\":1,\"branch\":\"" + branchId
                 + "\",\"items\":[],\"updatedAt\":\"\",\"mode\":\"스냅샷 없음 · 수집 후 표시\"}");
@@ -201,11 +185,9 @@ public class BranchDocumentController {
     /** 스냅샷 입찰 JSON으로 #kprc-bids 블록을 바꾸거나 본문 끝에 넣는다. */
     private String injectKprcBids(String html, String branchId) {
         Optional<String> raw = snapshots.readRaw(branchId + "/bids.json");
-        if (raw.isEmpty()) {
-            return html;
-        }
+        String json = raw.orElse("{\"version\":1,\"branch\":\"" + branchId + "\",\"items\":[]}");
         String block = "<script type=\"application/json\" id=\"kprc-bids\">"
-                + raw.get().replace("</", "<\\/") + "</script>";
+                + json.replace("</", "<\\/") + "</script>";
         if (BID_BLOCK.matcher(html).find()) {
             return BID_BLOCK.matcher(html).replaceFirst(Matcher.quoteReplacement(block));
         }

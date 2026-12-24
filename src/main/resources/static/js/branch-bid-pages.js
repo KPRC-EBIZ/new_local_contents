@@ -15,14 +15,16 @@
     function b(a,l,d,c){return '<button type="button" class="lp-page" data-kprc-page="'+a+'"'+(d?' disabled':'')+(c?' aria-current="page"':'')+'>'+l+'</button>';}
     var n='',i;
     for(i=w.groupStart;i<=w.groupEnd;i++)n+=b(i,i+1,false,i===w.page);
-    return '<nav class="lp-pager" aria-label="페이지">'+b('group-prev','«',w.groupStart===0)+b('prev','‹',w.page===0)+n+b('next','›',w.page>=w.pages-1)+b('group-next','»',w.groupEnd>=w.pages-1)+'</nav>';
+    var last=Math.max(0,w.pages-1),first=w.page===0,end=w.page>=last;
+    return '<nav class="lp-pager" aria-label="페이지">'+b('group-prev','«',first)+b('prev','‹',first)+n+b('next','›',end)+b('group-next','»',end)+'</nav>';
   };
-  /* 이전·다음·번호 클릭 후 페이지 */
+  /* « 첫 페이지, ‹ 5페이지 앞, › 5페이지 뒤, » 마지막 페이지 */
   window.kprcBidTurn=function(a,w){
-    if(a==='prev')return w.page-1;
-    if(a==='next')return w.page+1;
-    if(a==='group-prev')return w.groupStart-1;
-    if(a==='group-next')return w.groupEnd+1;
+    var last=Math.max(0,(w.pages!=null?w.pages:w.totalPages)-1);
+    if(a==='prev')return Math.max(0,w.page-5);
+    if(a==='next')return Math.min(last,w.page+5);
+    if(a==='group-prev')return 0;
+    if(a==='group-next')return last;
     return Number(a);
   };
   if(!document.getElementById('kprc-bid-page-style')){

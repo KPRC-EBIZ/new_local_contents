@@ -31,12 +31,14 @@
       price: x.price || '',
       status: x.status || '',
       url: x.url || '#',
+      source: x.source || '',
+      urlType: x.urlType || '',
       district: x.district || '',
       eligibleRegions: x.eligibleRegions || x.eligible || (x.region ? [x.region] : [])
     };
   }
 
-  var items = B.items.map(mapCommon).filter(function (x) { return x.title; });
+  var items = B.items.filter(function (x) { return x.source === 'g2b' && x.urlType !== '게시판'; }).map(mapCommon).filter(function (x) { return x.title; });
 
   /* 광주 입찰표 */
   if (id === 'gwangju') {

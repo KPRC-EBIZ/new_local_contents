@@ -23,7 +23,8 @@
     const btn=(action,label,disabled,current)=>`<button type="button" class="lp-page" data-lp-page="${action}"${disabled?' disabled':''}${current?' aria-current="page"':''}>${label}</button>`;
     let nums='';
     for(let i=w.groupStart;i<=w.groupEnd;i++)nums+=btn(String(i),String(i+1),false,i===w.page);
-    return `<nav class="lp-pager" aria-label="페이지">${btn('group-prev','«',w.groupStart===0)}${btn('prev','‹',w.page===0)}${nums}${btn('next','›',w.page>=w.totalPages-1)}${btn('group-next','»',w.groupEnd>=w.totalPages-1)}</nav>`;
+    const last=w.totalPages-1,first=w.page===0,end=w.page>=last;
+    return `<nav class="lp-pager" aria-label="페이지">${btn('group-prev','«',first)}${btn('prev','‹',first)}${nums}${btn('next','›',end)}${btn('group-next','»',end)}</nav>`;
   }
   const num=n=>n==null?'—':Number(n).toLocaleString('ko-KR');
   const esc=s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
@@ -374,7 +375,8 @@
       if(pageButton&&kind==='regional'){
         if(pageButton.disabled)return;
         const w=pageWindow(state.rows?state.rows.length:0,state.page||0),act=pageButton.dataset.lpPage;
-        const next=act==='group-prev'?w.groupStart-1:act==='prev'?w.page-1:act==='next'?w.page+1:act==='group-next'?w.groupEnd+1:Number(act);
+        const last=w.totalPages-1;
+        const next=act==='group-prev'?0:act==='prev'?Math.max(0,w.page-5):act==='next'?Math.min(last,w.page+5):act==='group-next'?last:Number(act);
         state.page=next;draw(root);return;
       }
       const priceRow=event.target.closest('[data-lp-row]');

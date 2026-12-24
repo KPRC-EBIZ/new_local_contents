@@ -4,7 +4,7 @@
 -- ?1/?2 = 신규 조회 구간 YYYYMM, ?3/?4 = 구 조회 구간 YYYYMM
 
 WITH published AS (
-    SELECT P.MAIN_ID, P.TYPE_ID, P.TYPE_NAME, P.REGION_NAME, P.PRICE,
+    SELECT P.MAIN_ID, P.TYPE_ID, P.TYPE_NAME, P.REGION_ID, P.PRICE,
            ROW_NUMBER() OVER (
                PARTITION BY P.SNAPSHOT_YEAR, P.SNAPSHOT_MONTH, P.PROD_ID, P.SALE_COND_ID
                ORDER BY P.VERSION DESC
@@ -12,10 +12,10 @@ WITH published AS (
     FROM CLOSING_PRICE_PRESENTATION P
     WHERE P.SNAPSHOT_YEAR * 100 + P.SNAPSHOT_MONTH BETWEEN ? AND ?
       AND P.SNAPSHOT_YEAR * 100 + P.SNAPSHOT_MONTH >= 202611
-      AND TRIM(P.REGION_NAME) IN ('부산', '대전', '대구', '광주', '춘천', '강릉', '청주', '천안', '전주', '울산', '창원', '제주')
+      AND P.REGION_ID IN ('801', '401', '701', '601', '202', '204', '302', '403', '502', '804', '806', '901')
 ),
 legacy_source AS (
-    SELECT P.ITEMSTKOR_DS, P.AREACLAS_DS, P.RESCHPRICE,
+    SELECT P.ITEMSTKOR_DS, P.AREACLAS_CD, P.RESCHPRICE,
            NVL(K.MAIN_ID, NVL(KM.MAIN_ID, 'L' || P.LCLA_CD)) AS MAIN_ID,
            NVL(K.TYPE_ID, 'L' || P.LCLA_CD || '-' || P.ITEMST_CD) AS TYPE_ID
     FROM KPAT_PRNSUMITEM P
@@ -31,11 +31,11 @@ legacy_source AS (
     WHERE P.PRN_YM BETWEEN ? AND ?
       AND P.PRN_YM <= '202610'
       AND P.RESCHPRICE IS NOT NULL
-      AND TRIM(P.AREACLAS_DS) IN ('부산', '대전', '대구', '광주', '춘천', '강릉', '청주', '천안', '전주', '울산', '창원', '제주')
+      AND P.AREACLAS_CD IN ('801', '401', '701', '601', '202', '204', '302', '403', '502', '804', '806', '901')
 ),
 combined AS (
     SELECT P.MAIN_ID, P.TYPE_ID, P.TYPE_NAME,
-           TRIM(P.REGION_NAME) AS REGION_NAME,
+           P.REGION_ID AS REGION_ID,
            P.PRICE
     FROM published P
     WHERE P.RN = 1
@@ -44,7 +44,7 @@ combined AS (
 
     SELECT P.MAIN_ID, P.TYPE_ID,
            NVL(CT.TYPE_NAME, P.ITEMSTKOR_DS) AS TYPE_NAME,
-           TRIM(P.AREACLAS_DS) AS REGION_NAME,
+           P.AREACLAS_CD AS REGION_ID,
            P.RESCHPRICE AS PRICE
     FROM legacy_source P
     LEFT JOIN CATEGORY_TYPE CT ON CT.TYPE_ID = P.TYPE_ID
@@ -53,7 +53,7 @@ shown AS (
     SELECT DISTINCT MAIN_ID, TYPE_ID, TYPE_NAME
     FROM combined
     WHERE PRICE IS NOT NULL
-      AND REGION_NAME IN ('부산', '대전', '대구', '광주', '춘천', '강릉', '청주', '천안', '전주', '울산', '창원', '제주')
+      AND REGION_ID IN ('801', '401', '701', '601', '202', '204', '302', '403', '502', '804', '806', '901')
 )
 SELECT S.MAIN_ID,
        NVL(CM.MAIN_NAME, (SELECT MAX(L.LCLAKOR_DS) FROM KPAT_LCLA L WHERE 'L' || L.LCLA_CD = S.MAIN_ID)) AS MAIN_NAME,

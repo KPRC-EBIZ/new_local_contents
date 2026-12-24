@@ -13,6 +13,8 @@ import kr.or.kprc.local.integration.daejeon.PublicDataHttp;
 import kr.or.kprc.local.integration.g2b.BranchBidCatalog.Branch;
 import kr.or.kprc.local.integration.g2b.BranchBidCatalog.Match;
 import kr.or.kprc.local.integration.g2b.BranchBidCatalog.Target;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import tools.jackson.databind.JsonNode;
@@ -22,6 +24,7 @@ import tools.jackson.databind.ObjectMapper;
 @Component
 public class BranchG2bBidClient {
 
+    private static final Logger log = LoggerFactory.getLogger(BranchG2bBidClient.class);
     private static final ZoneId KST = ZoneId.of("Asia/Seoul");
     private static final DateTimeFormatter ISO_MIN = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm");
     /** 나라장터 공고 상세 URL. {no}·{ord}를 공고번호·차수로 바꾼다. */
@@ -50,6 +53,7 @@ public class BranchG2bBidClient {
         String inqryBgnDt = end.toLocalDate().minusDays(days - 1L).format(DateTimeFormatter.BASIC_ISO_DATE) + "0000";
         String inqryEndDt = end.toLocalDate().format(DateTimeFormatter.BASIC_ISO_DATE) + "2359";
         List<Map<String, Object>> collected = new ArrayList<>();
+        int unmatched = 0;
 
         for (String op : g.getOperations()) {
             String area = kindOf(op);
@@ -64,17 +68,19 @@ public class BranchG2bBidClient {
                 JsonNode root = PublicDataHttp.getJson(client, mapper, g.getBaseUrl(), op, serviceKey, params);
                 JsonNode items = PublicDataHttp.items(root);
                 int count = 0;
-                if (items.isArray()) {
-                    for (JsonNode x : items) {
-                        count++;
-                        Map<String, Object> row = toItem(branch, x, area);
-                        if (row != null) {
-                            collected.add(row);
-                        }
+                Iterable<JsonNode> notices = items.isArray() ? items
+                        : items.isObject() && !items.isEmpty() ? List.of(items) : List.of();
+                for (JsonNode x : notices) {
+                    count++;
+                    Match hit = matchNotice(x);
+                    if (hit == null) {
+                        unmatched++;
+                        continue;
                     }
-                } else if (items.isObject() && !items.isEmpty()) {
-                    count = 1;
-                    Map<String, Object> row = toItem(branch, items, area);
+                    if (branch.targets().stream().noneMatch(t -> t.key().equals(hit.key()))) {
+                        continue;
+                    }
+                    Map<String, Object> row = toItem(hit, x, area);
                     if (row != null) {
                         collected.add(row);
                     }
@@ -86,6 +92,7 @@ public class BranchG2bBidClient {
             }
         }
 
+        log.info("{} 수집: 전국 응답 중 4개 지회 미매칭 {}건 (관할 외 포함, 중복 제거 전)", branchId, unmatched);
         // 광주: 7일 창의 마감 공고도 저장 → 화면에서 「진행 중」/「최근」으로 나눔.
         // 그 외 지회: 진행중만 저장(운영표).
         boolean keepClosed = "gwangju".equals(branch.id());
@@ -118,13 +125,14 @@ public class BranchG2bBidClient {
         return block;
     }
 
-    private Map<String, Object> toItem(Branch branch, JsonNode x, String area) {
-        Match hit = BranchBidCatalog.matchAgency(branch, PublicDataHttp.text(x, "dminsttNm"));
-        if (hit == null) {
-            hit = BranchBidCatalog.matchAgency(branch, PublicDataHttp.text(x, "ntceInsttNm"));
-        }
+    static Match matchNotice(JsonNode x) {
+        Match demand = BranchBidCatalog.matchAgency(PublicDataHttp.text(x, "dminsttNm"));
+        return demand != null ? demand : BranchBidCatalog.matchAgency(PublicDataHttp.text(x, "ntceInsttNm"));
+    }
+
+    private Map<String, Object> toItem(Match hit, JsonNode x, String area) {
         String no = PublicDataHttp.text(x, "bidNtceNo");
-        if (hit == null || no.isEmpty()) {
+        if (no.isEmpty()) {
             return null;
         }
         String ord = PublicDataHttp.text(x, "bidNtceOrd");

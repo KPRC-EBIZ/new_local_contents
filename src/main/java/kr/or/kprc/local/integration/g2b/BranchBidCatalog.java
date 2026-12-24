@@ -2,6 +2,7 @@ package kr.or.kprc.local.integration.g2b;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /** 지회별 나라장터 수요기관(시·도·시군구) 정의. */
 public final class BranchBidCatalog {
@@ -69,29 +70,35 @@ public final class BranchBidCatalog {
         return new Target(key, region, top, code, subs);
     }
 
-    /** 전북 구명칭(전라북도) 호환. */
+    // 관할 밖 서울 강서구와 강원 고성군 등 전국 동명 지역은 단독 판정하지 않는다.
+    private static final Set<String> AMBIGUOUS = Set.of("중구", "동구", "서구", "남구", "북구", "강서구", "고성군");
+
+    static Match matchAgency(String name) {
+        for (Branch branch : BRANCHES.values()) {
+            Match hit = matchAgency(branch, name);
+            if (hit != null) {
+                return hit;
+            }
+        }
+        return null;
+    }
+
     public static Match matchAgency(Branch branch, String name) {
         String n = name == null ? "" : name.trim();
         if (n.isEmpty()) {
             return null;
         }
+        String[] parts = n.split("\\s+", 3);
+        String first = parts[0];
         for (Target t : branch.targets()) {
-            List<String> tops = "전북특별자치도".equals(t.top())
-                    ? List.of(t.top(), "전라북도")
-                    : List.of(t.top());
-            for (String top : tops) {
-                if (!n.equals(top) && !n.startsWith(top + " ")) {
-                    continue;
-                }
-                String rest = n.substring(top.length()).trim();
-                for (String sub : t.subs()) {
-                    if (rest.equals(sub) || rest.startsWith(sub + " ")) {
-                        // district는 시·군·구만. region과 합칠 때 "전북 전북 전주시"가 되지 않게 한다.
-                        return new Match(t.key(), t.region(), t.top(), sub);
-                    }
-                }
-                // 시·도 본청만 매칭된 경우 district는 비움(표시는 region만)
-                return new Match(t.key(), t.region(), t.top(), "");
+            if (first.equals(t.top()) || first.equals(t.region())
+                    || (first.equals("전라북도") && t.region().equals("전북"))
+                    || (first.equals(t.region() + "시") && t.top().endsWith("시") && !first.equals("광주시"))) {
+                String district = parts.length > 1 && t.subs().contains(parts[1]) ? parts[1] : "";
+                return new Match(t.key(), t.region(), t.top(), district);
+            }
+            if (!AMBIGUOUS.contains(first) && t.subs().contains(first)) {
+                return new Match(t.key(), t.region(), t.top(), first);
             }
         }
         return null;

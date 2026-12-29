@@ -11,7 +11,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
-/** WEB DB COMMON_POST에서 삭제되지 않은 글을 읽는다. web-db가 켜져 있을 때만 빈으로 등록된다. */
+/** WEB DB COMMON_POST에서 삭제되지 않은 공개 글을 읽는다. web-db가 켜져 있을 때만 빈으로 등록된다. */
 @Repository
 @ConditionalOnProperty(prefix = "kprc.web-db", name = "enabled", havingValue = "true")
 public class WebBoardRepository {
@@ -21,11 +21,12 @@ public class WebBoardRepository {
     /** 카드뉴스 게시판 ID. */
     static final String CARD_BOARD_ID = "BO014";
 
-    private static final String SELECT = """
+    static final String SELECT = """
             SELECT POST_ID, POST_CATEGORY_CD, POST_TITLE, POST_BODY, POST_DISPLAY_DT, CREATED_DT
             FROM COMMON_POST
             WHERE BOARD_ID = ?
               AND NVL(IS_DELETED, 'N') <> 'Y'
+              AND POST_PRIVATE_YN = 'N'
             ORDER BY CREATED_DT DESC, POST_ID DESC
             """;
 
@@ -36,7 +37,7 @@ public class WebBoardRepository {
         this.jdbc = webJdbcTemplate;
     }
 
-    /** 게시판의 미삭제 글을 최신순으로 조회한다. */
+    /** 게시판의 미삭제 공개 글을 최신순으로 조회한다. */
     public List<WebBoardPost> findVisible(String boardId) {
         return jdbc.query(SELECT, (rs, rowNum) -> map(rs), boardId);
     }

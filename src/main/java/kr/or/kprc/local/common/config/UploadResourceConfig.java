@@ -22,20 +22,37 @@ public class UploadResourceConfig implements WebMvcConfigurer {
     private static final Set<String> IMAGE_EXTENSIONS = Set.of("jpg", "jpeg", "png", "gif", "webp");
 
     private final String uploadDir;
+    private final String informDir;
+    private final String cardnewsDir;
 
-    public UploadResourceConfig(@Value("${file.upload-dir}") String uploadDir) {
+    public UploadResourceConfig(
+            @Value("${file.upload-dir}") String uploadDir,
+            @Value("${file.inform-dir}") String informDir,
+            @Value("${file.cardnews-dir}") String cardnewsDir) {
         this.uploadDir = uploadDir;
+        this.informDir = informDir;
+        this.cardnewsDir = cardnewsDir;
     }
 
-    /** file.upload-dir 을 업로드 URL에 연결하고, 이미지 검사기를 붙인다. */
+    /** 공지·카드뉴스는 전용 폴더, 나머지 업로드 URL은 기존 폴더에 연결한다. */
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
-        Path root = Paths.get(uploadDir).toAbsolutePath().normalize();
+        addUploadHandler(registry, informDir,
+                "/assets/images/upload/BO015/**", "/intranet/assets/images/upload/BO015/**");
+        addUploadHandler(registry, cardnewsDir,
+                "/assets/images/upload/BO014/**", "/intranet/assets/images/upload/BO014/**");
+        addUploadHandler(registry, uploadDir,
+                "/assets/images/upload/**", "/intranet/assets/images/upload/**");
+    }
+
+    /** 폴더 하나를 업로드 URL 패턴에 붙이고, 기존과 같은 이미지 검사기를 쓴다. */
+    private static void addUploadHandler(ResourceHandlerRegistry registry, String dir, String... patterns) {
+        Path root = Paths.get(dir).toAbsolutePath().normalize();
         String location = root.toUri().toString();
         if (!location.endsWith("/")) {
             location = location + "/";
         }
-        registry.addResourceHandler("/assets/images/upload/**", "/intranet/assets/images/upload/**")
+        registry.addResourceHandler(patterns)
                 .addResourceLocations(location)
                 .resourceChain(false)
                 .addResolver(new UploadImageResolver());

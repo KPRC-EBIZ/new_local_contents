@@ -21,12 +21,16 @@ import org.springframework.test.context.TestPropertySource;
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @TestPropertySource(properties = {
         "file.upload-dir=target/test-board-upload",
+        "file.inform-dir=target/test-inform",
+        "file.cardnews-dir=target/test-cardnews",
         "kprc.web-db.erp-public-url="
 })
 class UploadImageResourceTest {
 
     private static final byte[] JPG = {1, 2, 3};
     private static final Path ROOT = Path.of("target", "test-board-upload");
+    private static final Path INFORM = Path.of("target", "test-inform");
+    private static final Path CARDNEWS = Path.of("target", "test-cardnews");
 
     @LocalServerPort int port;
     @Autowired WebDbProperties webDb;
@@ -43,6 +47,14 @@ class UploadImageResourceTest {
         Files.write(sub.resolve("a.svg"), new byte[] {5});
         Files.write(sub.resolve("noext"), new byte[] {6});
         Files.write(ROOT.resolve("a.jpg"), JPG);
+        Files.createDirectories(INFORM);
+        Files.createDirectories(CARDNEWS);
+        Files.write(INFORM.resolve("notice.webp"), JPG);
+        Files.write(INFORM.resolve("notice.pdf"), new byte[] {4});
+        Files.write(CARDNEWS.resolve("card.png"), JPG);
+        Files.write(CARDNEWS.resolve("card.svg"), new byte[] {5});
+        Files.createDirectories(ROOT.resolve("BO015"));
+        Files.write(ROOT.resolve("BO015").resolve("legacy.jpg"), JPG);
     }
 
     @Test
@@ -72,6 +84,20 @@ class UploadImageResourceTest {
         assertThat(rawStatus("/assets/images/upload/BO001/../a.jpg")).isIn(400, 404);
         assertThat(rawStatus("/assets/images/upload/%2e%2e/a.jpg")).isIn(400, 404);
         assertThat(rawStatus("/assets/images/upload/BO001/a.jpg.")).isIn(400, 404);
+
+        HttpResponse<byte[]> notice = get("/assets/images/upload/BO015/notice.webp");
+        assertThat(notice.statusCode()).isEqualTo(200);
+        assertThat(notice.body()).isEqualTo(JPG);
+        assertThat(get("/intranet/assets/images/upload/BO015/notice.webp").statusCode()).isEqualTo(200);
+        assertThat(get("/assets/images/upload/BO015/notice.pdf").statusCode()).isEqualTo(404);
+        assertThat(get("/assets/images/upload/BO015/legacy.jpg").statusCode()).isEqualTo(404);
+
+        HttpResponse<byte[]> card = get("/assets/images/upload/BO014/card.png");
+        assertThat(card.statusCode()).isEqualTo(200);
+        assertThat(card.body()).isEqualTo(JPG);
+        assertThat(get("/intranet/assets/images/upload/BO014/card.png").statusCode()).isEqualTo(200);
+        assertThat(get("/assets/images/upload/BO014/card.svg").statusCode()).isEqualTo(404);
+        assertThat(get("/assets/images/upload/BO014/noext").statusCode()).isEqualTo(404);
     }
 
     private HttpResponse<byte[]> get(String path) throws Exception {

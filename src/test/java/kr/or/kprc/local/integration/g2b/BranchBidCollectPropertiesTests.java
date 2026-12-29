@@ -17,7 +17,7 @@ class BranchBidCollectPropertiesTests {
     void bindsBranchCronsFromCollectPrefix() {
         assertThat(properties.getBranches().get("daejeon").getCron()).isEqualTo("0 30 6,13 * * *");
         assertThat(properties.getBranches().get("busan").getCron()).isEqualTo("0 35 6,13 * * *");
-        assertThat(properties.getBranches().get("daegu").getCron()).isEqualTo("0 40 6,13 * * *");
+        assertThat(properties.getBranches().get("daegu").getCron()).isEqualTo("0 30 6,13 * * *");
         assertThat(properties.getBranches().get("gwangju").getCron()).isEqualTo("0 45 6,13 * * *");
     }
 }

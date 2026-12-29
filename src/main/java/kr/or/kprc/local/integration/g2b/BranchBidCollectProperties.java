@@ -66,6 +66,20 @@ public class BranchBidCollectProperties {
         this.branches = branches;
     }
 
+    // 설정 파일 키가 kprc.collect.{지회}.* 이라 Map 이름 branches 없이 받는다.
+    public Branch getDaejeon() { return branch("daejeon"); }
+    public void setDaejeon(Branch branch) { branches.put("daejeon", branch); }
+    public Branch getBusan() { return branch("busan"); }
+    public void setBusan(Branch branch) { branches.put("busan", branch); }
+    public Branch getDaegu() { return branch("daegu"); }
+    public void setDaegu(Branch branch) { branches.put("daegu", branch); }
+    public Branch getGwangju() { return branch("gwangju"); }
+    public void setGwangju(Branch branch) { branches.put("gwangju", branch); }
+
+    private Branch branch(String id) {
+        return branches.computeIfAbsent(id, key -> new Branch());
+    }
+
     /** 나라장터 입찰공고 서비스 호출 설정. */
     public static class G2b {
         /** BidPublicInfoService02 기본 주소. */

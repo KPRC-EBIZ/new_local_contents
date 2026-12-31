@@ -59,6 +59,9 @@ java -jar target\local-content.war
 | 지역별가격 | `/regional` |
 | 생활물가 | `/living` |
 | 공지 목록·상세 | `/notices`, `/notices/{번호}` |
+| 시황 수신 | `POST /api/local-market` |
+| AI 분석 수신 | `POST /api/local-analysis` |
+| 관련 뉴스 수신 | `POST /api/local-news` |
 | 지회 | `/branches/{busan\|daejeon\|daegu\|gwangju}` |
 | 지회 하위 | `/branches/{지회}/{section}` |
 

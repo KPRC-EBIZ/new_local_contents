@@ -30,7 +30,7 @@ public class InternalTokenFilter extends OncePerRequestFilter {
         this.token = token == null ? "" : token.trim();
     }
 
-    /** POST이면서 /internal/**, /api/local-notices, /api/local-cards 만 검사한다. */
+    /** POST이면서 /internal/**, /api/local-notices, /api/local-cards, /api/local-market, /api/local-analysis, /api/local-news 만 검사한다. */
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
         if (!HttpMethod.POST.matches(request.getMethod())) {
@@ -39,7 +39,10 @@ public class InternalTokenFilter extends OncePerRequestFilter {
         String path = path(request);
         return !path.startsWith("/internal/")
                 && !"/api/local-notices".equals(path)
-                && !"/api/local-cards".equals(path);
+                && !"/api/local-cards".equals(path)
+                && !"/api/local-market".equals(path)
+                && !"/api/local-analysis".equals(path)
+                && !"/api/local-news".equals(path);
     }
 
     /** 헤더 토큰이 일치하면 통과, 아니면 401. */

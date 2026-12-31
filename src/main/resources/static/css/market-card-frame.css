@@ -1,0 +1,2 @@
+.market-card-host { min-width: 0; }
+.market-card-frame { display: block; width: 100%; min-height: 48px; border: 0; background: transparent; overflow: hidden; }

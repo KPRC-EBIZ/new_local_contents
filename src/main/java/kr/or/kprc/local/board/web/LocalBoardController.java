@@ -36,6 +36,27 @@ public class LocalBoardController {
         return ResponseEntity.noContent().build();
     }
 
+    /** 시황 HTML을 저장하고 본문 없이 204를 돌려준다. */
+    @PostMapping(path = "/api/local-market", consumes = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Void> market(@RequestBody JsonNode body) {
+        store.replaceMarket(LocalBoardJson.markets(body));
+        return ResponseEntity.noContent().build();
+    }
+
+    /** AI 분석 HTML을 저장하고 본문 없이 204를 돌려준다. */
+    @PostMapping(path = "/api/local-analysis", consumes = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Void> analysis(@RequestBody JsonNode body) {
+        store.replaceAnalysis(LocalBoardJson.contents(body));
+        return ResponseEntity.noContent().build();
+    }
+
+    /** 관련 뉴스 HTML을 저장하고 본문 없이 204를 돌려준다. */
+    @PostMapping(path = "/api/local-news", consumes = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Void> news(@RequestBody JsonNode body) {
+        store.replaceNews(LocalBoardJson.contents(body));
+        return ResponseEntity.noContent().build();
+    }
+
     /** JSON 형식 오류면 400을 돌려준다. */
     @ExceptionHandler(LocalBoardFormatException.class)
     public ResponseEntity<Void> badFormat() {

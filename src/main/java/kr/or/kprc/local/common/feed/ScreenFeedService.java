@@ -74,6 +74,13 @@ public class ScreenFeedService {
             root.put("localCardsReceived", false);
             root.set("localCards", mapper.createArrayNode());
         }
+        boolean marketReady = received.marketReceived();
+        root.put("localMarketReceived", marketReady);
+        root.set("localMarkets", mapper.valueToTree(marketReady ? received.markets() : List.of()));
+        root.put("localAnalysisReceived", received.analysisReceived());
+        root.set("localAnalyses", mapper.valueToTree(received.analysisReceived() ? received.analyses() : List.of()));
+        root.put("localNewsReceived", received.newsReceived());
+        root.set("localNews", mapper.valueToTree(received.newsReceived() ? received.news() : List.of()));
         // 가격 워크북. 배열이 아니면 빈 배열.
         JsonNode sample = prices.workbook();
         root.set("sample", sample != null && sample.isArray() ? sample : mapper.createArrayNode());

@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import tools.jackson.databind.JsonNode;
 import kr.or.kprc.local.board.dto.LocalCard;
+import kr.or.kprc.local.board.dto.LocalMarket;
 import kr.or.kprc.local.notice.dto.NoticeItem;
 
 /** 수신 JSON 배열을 공지·카드로 바꾼다. 형식이 아니면 예외를 던진다. */
@@ -33,6 +34,27 @@ public final class LocalBoardJson {
             items.add(new LocalCard(text(node, "br"), text(node, "title"), text(node, "date"), text(node, "img")));
         }
         return List.copyOf(items);
+    }
+
+    /** 시황 배열을 읽는다. 예전 단일 객체도 받는다. */
+    public static List<LocalMarket> markets(JsonNode body) {
+        return contents(body);
+    }
+
+    /** 지회·품목 콘텐츠 배열을 읽는다. */
+    public static List<LocalMarket> contents(JsonNode body) {
+        if (body != null && body.isObject()) {
+            return List.of(content(body));
+        }
+        List<LocalMarket> items = new ArrayList<>();
+        for (JsonNode node : array(body)) {
+            items.add(content(node));
+        }
+        return List.copyOf(items);
+    }
+
+    private static LocalMarket content(JsonNode node) {
+        return new LocalMarket(text(node, "branch"), text(node, "itemId"), text(node, "title"), text(node, "html"));
     }
 
     /** 본문이 객체 배열인지 확인하고 원소를 모은다. */

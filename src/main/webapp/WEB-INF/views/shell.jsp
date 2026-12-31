@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="<c:url value='/css/app-03.css'/>">
 <link rel="stylesheet" href="<c:url value='/css/app-04.css'/>">
 <link rel="stylesheet" href="<c:url value='/css/app-design.css'/>">
+<link rel="stylesheet" href="<c:url value='/css/market-card-frame.css'/>">
 </head>
 <body>
 <jsp:include page="layout/original-body.jsp"/>
@@ -39,6 +40,7 @@ window.__KPRC_FEED = ${screenFeedJson};
 <script src="<c:url value='/js/app-15.js'/>"></script>
 <script src="<c:url value='/js/app-16.js'/>"></script>
 <script src="<c:url value='/js/app-17.js'/>"></script>
+<script src="<c:url value='/js/market-card-frame.js'/>"></script>
 <script src="<c:url value='/js/app-18.js'/>"></script>
 <script src="<c:url value='/js/app-19.js'/>"></script>
 <script src="<c:url value='/js/api-placeholder.js'/>"></script>

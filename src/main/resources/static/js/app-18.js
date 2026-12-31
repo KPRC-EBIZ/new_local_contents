@@ -14,8 +14,48 @@
     return `<a href="${esc(url)}"${next} aria-label="${esc(label || ref.source)} (새 창)">${esc(label || ref.source)}</a>`;
   };
   const demoNotice = data => `시안 자료 확인일 ${dotDate(data.verifiedOn)} · 공개자료 기반 예시이며 자동 갱신은 연결하지 않았습니다.`;
+  function currentBranch(){
+    return ["BGN","DCC","DGB","GJL"][U_REG] || "";
+  }
+  function publishedEntry(list, itemId){
+    const branch = currentBranch();
+    return (Array.isArray(list) ? list : []).find(item => item && item.branch === branch && item.itemId === itemId && item.html) || null;
+  }
+  function publishedMarketHtml(itemId){
+    const feed = window.__KPRC_FEED || {};
+    if(!feed.localMarketReceived) return "";
+    const entry = publishedEntry(feed.localMarkets, itemId);
+    return entry ? entry.html : "";
+  }
+  function publishedCardHtml(kind, itemId){
+    const feed = window.__KPRC_FEED || {};
+    if(kind === "ai"){
+      if(!feed.localAnalysisReceived) return "";
+      const entry = publishedEntry(feed.localAnalyses, itemId);
+      return entry ? entry.html : "";
+    }
+    if(kind === "news"){
+      if(!feed.localNewsReceived) return "";
+      const entry = publishedEntry(feed.localNews, itemId);
+      return entry ? entry.html : "";
+    }
+    return publishedMarketHtml(itemId);
+  }
+  function mountPublishedMarket(){
+    if(!window.MarketCardFrame) return;
+    document.querySelectorAll("[data-market-card]").forEach(host => {
+      const itemId = host.getAttribute("data-item") || "";
+      const kind = host.getAttribute("data-kind") || "market";
+      const html = publishedCardHtml(kind, itemId);
+      if(html) window.MarketCardFrame.mount(host, html);
+    });
+  }
   /* 시황 카드 */
-  function marketBody(data){
+  function marketBody(data, itemId){
+    const html = publishedMarketHtml(itemId);
+    if(html){
+      return `<div class="market-card-host" data-market-card data-kind="market" data-item="${esc(itemId)}"></div>`;
+    }
     const rows = data.market.items.map(item => `<li class="rb-market-row">
       <div class="rb-market-label"><span>${esc(item.label)}</span><span class="rb-status" data-tone="${esc(item.tone)}">${esc(item.status)}</span></div>
       <div><strong class="rb-market-value">${esc(item.value)}</strong><p class="rb-market-detail">${esc(item.detail)}</p>
@@ -24,7 +64,12 @@
     return `<h3>${esc(data.market.title)}</h3><ul class="rb-market-list">${rows}</ul>`;
   }
   /* AI 분석 문단 */
-  function aiBody(data){
+  function aiBody(data, itemId){
+    const feed = window.__KPRC_FEED || {};
+    const published = feed.localAnalysisReceived ? publishedEntry(feed.localAnalyses, itemId) : null;
+    if(published){
+      return `${published.title ? `<h3>${esc(published.title)}</h3>` : ""}<div class="market-card-host" data-market-card data-kind="ai" data-item="${esc(itemId)}"></div>`;
+    }
     const paragraphs = data.analysis.paragraphs.map(p => `<p>${esc(p)}</p>`).join("");
     return `<h3>${esc(data.analysis.title)}</h3><div class="rb-ai-copy">${paragraphs}</div>
       <div class="rb-watch"><strong>다음에 볼 지표</strong><p>${esc(data.analysis.watch)}</p></div>`;
@@ -54,6 +99,13 @@
   function renderDesktopNews(f,data){
     const items = supplementalNews(data);
     const news = f.getElementById("u-news");
+    const feed = window.__KPRC_FEED || {};
+    const itemId = CATALOG[PC.row] && CATALOG[PC.row][5];
+    const published = feed.localNewsReceived ? publishedEntry(feed.localNews, itemId) : null;
+    if(published){
+      if(news) news.innerHTML = `<div class="api-news-head"><div><h2>관련 뉴스</h2></div></div><div class="api-news-list"><article class="api-news-card"><div>${published.title ? `<h3>${esc(published.title)}</h3>` : ""}<div class="market-card-host" data-market-card data-kind="news" data-item="${esc(itemId)}"></div></div></article></div>`;
+      return;
+    }
     if(!items.length){
       news?.remove();
       f.querySelector('.u-jumps [data-jump="u-news"]')?.remove();
@@ -62,6 +114,9 @@
     if(news) news.innerHTML = `<div class="api-news-head"><div><h2>관련 뉴스</h2><p class="u-source">시황에서 다루지 않은 소식입니다.</p></div></div><div class="api-news-list">${newsRows(items,false)}</div>`;
   }
   function renderMobileNewsTab(detail,data){
+    const feed = window.__KPRC_FEED || {};
+    const itemId = CATALOG[PC.row] && CATALOG[PC.row][5];
+    if(feed.localNewsReceived && publishedEntry(feed.localNews, itemId)) return;
     if(supplementalNews(data).length) return;
     const tab = detail.querySelector('[data-tab="news"]');
     const heading = tab?.parentElement?.previousElementSibling?.querySelector("h2");
@@ -101,8 +156,8 @@
     chart.querySelector("h2").textContent = `${name} 가격추이 · ${TC.period}개월`;
     const market = f.getElementById("u-market");
     market.innerHTML = `<h2>시황 / AI분석</h2><div class="u-two rb-market">
-      <article><span class="p-tag">시황</span>${marketBody(data)}</article>
-      <article><span class="p-tag">AI 분석 예시</span>${aiBody(data)}</article>
+      <article><span class="p-tag">시황</span>${marketBody(data, id)}</article>
+      <article><span class="p-tag">AI 분석 예시</span>${aiBody(data, id)}</article>
       </div><p class="u-source rb-note">${esc(demoNotice(data))}</p>`;
     renderDesktopNews(f,data);
     return tpl.innerHTML;
@@ -134,16 +189,19 @@
     const entry = materials[id];
     if(!entry || !document.getElementById("m-udetail")) return originalMobileBind(id);
     const data = entry.data, items = supplementalNews(data);
+    const feed = window.__KPRC_FEED || {};
+    const publishedNews = feed.localNewsReceived ? publishedEntry(feed.localNews, id) : null;
     const panel = document.getElementById("m-apanel");
     const tabs = [...document.getElementById("m-udetail").querySelectorAll("[data-tab]")];
     function draw(){
-      if(!tabs.some(b => b.dataset.tab === m_aTab) || (m_aTab === "news" && !items.length)) m_aTab = "market";
+      if(!tabs.some(b => b.dataset.tab === m_aTab) || (m_aTab === "news" && !items.length && !publishedNews)) m_aTab = "market";
       tabs.forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === m_aTab)));
-      panel.innerHTML = m_aTab === "news" ? newsRows(items,true) :
-        `<div class="m-panel rb-market-mobile"><span class="m-tag">${m_aTab === "ai" ? "AI 분석 예시" : "시황"}</span>${m_aTab === "ai" ? aiBody(data) : marketBody(data)}</div>`;
+      panel.innerHTML = m_aTab === "news" ? (publishedNews ? `<article class="m-news">${publishedNews.title ? `<h3>${esc(publishedNews.title)}</h3>` : ""}<div class="market-card-host" data-market-card data-kind="news" data-item="${esc(id)}"></div></article>` : newsRows(items,true)) :
+        `<div class="m-panel rb-market-mobile"><span class="m-tag">${m_aTab === "ai" ? "AI 분석 예시" : "시황"}</span>${m_aTab === "ai" ? aiBody(data, id) : marketBody(data, id)}</div>`;
     }
-    tabs.forEach(b => b.onclick = () => {m_aTab = b.dataset.tab;draw();});
+    tabs.forEach(b => b.onclick = () => {m_aTab = b.dataset.tab;draw();mountPublishedMarket();});
     draw();
+    mountPublishedMarket();
   };
   /* 홈 가격 카드 문구 */
   const previousPriceBlock = priceBlock;
@@ -174,7 +232,11 @@
   }
   /* 주소가 바뀌면 상세 화면을 맞춘다 */
   const previousRoute=route;
-  route=function(){previousRoute();enterDetail(false);};
+  route=function(){previousRoute();enterDetail(false);mountPublishedMarket();};
   const previousMobileRoute=m_route;
-  m_route=function(){previousMobileRoute();enterDetail(true);};
+  m_route=function(){previousMobileRoute();enterDetail(true);mountPublishedMarket();};
+  document.addEventListener("click", event => {
+    if(event.target.closest("[data-ureg]")) requestAnimationFrame(() => mountPublishedMarket());
+  });
+  mountPublishedMarket();
 })();

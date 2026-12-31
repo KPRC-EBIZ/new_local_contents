@@ -23,7 +23,7 @@
 
 키가 없으면 수집은 건너뛰고 **기존 스냅샷만** 읽습니다. 수동 수집: `POST /internal/daejeon/collect` (헤더 `X-KPRC-Internal-Token: <kprc.internal.token>` 필수. 환경변수 `KPRC_INTERNAL_TOKEN`).
 
-보드 push(`POST /api/local-notices`, `/api/local-cards`)도 같은 토큰이 필요합니다.
+보드 push(`POST /api/local-notices`, `/api/local-cards`, `/api/local-market`, `/api/local-analysis`, `/api/local-news`)도 같은 토큰이 필요합니다. 시황·AI 분석·관련 뉴스는 `{branch, itemId, title, html}` 배열로 받습니다. 홈페이지는 제목이 아니라 지회 코드와 품목 식별자로 카드를 고릅니다. 시황 카드는 받은 HTML을 sandbox iframe으로 보여 주고, iframe 높이는 카드 본문에 맞춥니다.
 
 지회 문서(`/branch-documents/daejeon`) 응답에 `#kprc-bids`와 `window.__KPRC_DAEJEON_TOUR__`를 주입합니다. 메인 입찰(`app-17.js`)은 `#kprc-bids`를 읽습니다.
 

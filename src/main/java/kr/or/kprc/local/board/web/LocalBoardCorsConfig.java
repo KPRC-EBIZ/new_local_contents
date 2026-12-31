@@ -40,5 +40,17 @@ public class LocalBoardCorsConfig implements WebMvcConfigurer {
                 .allowedOriginPatterns(allowedOrigins)
                 .allowedMethods("POST")
                 .allowedHeaders("Content-Type", InternalTokenFilter.HEADER);
+        registry.addMapping("/api/local-market")
+                .allowedOriginPatterns(allowedOrigins)
+                .allowedMethods("POST")
+                .allowedHeaders("Content-Type", InternalTokenFilter.HEADER);
+        registry.addMapping("/api/local-analysis")
+                .allowedOriginPatterns(allowedOrigins)
+                .allowedMethods("POST")
+                .allowedHeaders("Content-Type", InternalTokenFilter.HEADER);
+        registry.addMapping("/api/local-news")
+                .allowedOriginPatterns(allowedOrigins)
+                .allowedMethods("POST")
+                .allowedHeaders("Content-Type", InternalTokenFilter.HEADER);
     }
 }
